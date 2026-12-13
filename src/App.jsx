@@ -6,6 +6,7 @@ import Homepage from "./pages/Homepage";
 import SignInPage from "./pages/SigninPage";
 import Dashboard from "./pages/Dashboard";
 import { logout } from "./services/authService";
+import { connectSocket, disconnectSocket } from "./socket/socket";
 
 function App() {
   function  getUserFromToken (){
@@ -18,6 +19,11 @@ function App() {
 
 
   const [user, setUser] = useState(getUserFromToken());
+
+  useEffect(() => {
+    if (user) connectSocket();
+    else disconnectSocket();
+  }, [user]);
 
   function handleLogout() {
     logout();
