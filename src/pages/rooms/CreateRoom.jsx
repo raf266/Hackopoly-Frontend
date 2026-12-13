@@ -20,7 +20,7 @@ function CreateRoom() {
             };
             const newRoom = await createRoom(roomData)
             console.log("Room created:", newRoom)
-            navigate(`/lobby/${newRoom.code}`) 
+            navigate(`/room/${newRoom.code}`)
         } catch (error) {
             console.error("Error creating room:", error)
         }
