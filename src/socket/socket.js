@@ -10,8 +10,6 @@ export const connectSocket = () => {
   return socket;
 };
 
-export const disconnectSocket = () => {
-  if (socket.connected) socket.disconnect();
-};
+export const disconnectSocket = () => socket.disconnect();
 
 export default socket;
