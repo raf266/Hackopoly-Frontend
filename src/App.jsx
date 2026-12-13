@@ -7,6 +7,8 @@ import SignInPage from "./pages/SigninPage";
 import Dashboard from "./pages/Dashboard";
 import { logout } from "./services/authService";
 import { connectSocket, disconnectSocket } from "./socket/socket";
+import Lobby from "./pages/rooms/Lobby";
+import CreateRoom from "./pages/rooms/CreateRoom";
 
 function App() {
   function  getUserFromToken (){
@@ -41,6 +43,8 @@ function App() {
           path="/dashboard"
           element={user ? <Dashboard user={user} /> : <Navigate to="/sign-in" />}
         />
+        <Route path="/lobby" element={user ? <Lobby /> : <Navigate to="/sign-in" />} />
+        <Route path="/create-room" element={user ? <CreateRoom /> : <Navigate to="/sign-in" />} />
       </Routes>
     </div>
   );
