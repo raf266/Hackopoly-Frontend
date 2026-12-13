@@ -9,7 +9,8 @@ function Lobby() {
 
     const [rooms, setRooms] = useState([]);
     const [code, setCode] = useState('');
-
+    const [codeError, setCodeError] = useState('');
+    
     const navigate = useNavigate();
 
     async function loadRooms() {
@@ -31,13 +32,32 @@ function Lobby() {
         }
     }
 
-    function handleCodeSubmit(event, close) {
+    async function handleCodeSubmit(event, close) {
         event.preventDefault();
         const trimmed = code.trim();
-        if (!trimmed) return;
-        handleShowRoom(trimmed);
+        if (!trimmed) {
+            setCodeError('Please enter a room code.');
+            return;
+        }
+        try {
+            const room = await getRoom(trimmed);
+            if (!room) {
+                setCodeError(`No room found with code "${trimmed}".`);
+                return;
+            }
+            setCode('');
+            setCodeError('');
+            close();
+            navigate(`/room/${trimmed}`);
+        } catch (error) {
+            console.error("Error finding room:", error);
+            setCodeError(`No room found with code "${trimmed}".`);
+        }
+    }
+
+    function resetCodeForm() {
         setCode('');
-        close();
+        setCodeError('');
     }
 
     useEffect(() => {
@@ -47,7 +67,7 @@ function Lobby() {
   return (
     <div>
       <h1>Lobby</h1>
-
+      
       {rooms.map((room) => (
         <div key={room.code}>
           <h2>{room.name}</h2>
@@ -57,7 +77,7 @@ function Lobby() {
       ))}
 
       <button onClick={() => navigate('/create-room')}>Create New Room</button>
-      <Popup trigger={<button>Room By Code</button>} modal>
+      <Popup trigger={<button>Room By Code</button>} modal onClose={resetCodeForm}>
         {(close) => (
           <form onSubmit={(event) => handleCodeSubmit(event, close)}>
             <label htmlFor="room-code">Enter room code:</label>
@@ -65,9 +85,13 @@ function Lobby() {
               id="room-code"
               type="text"
               value={code}
-              onChange={(event) => setCode(event.target.value)}
+              onChange={(event) => {
+                setCode(event.target.value);
+                setCodeError('');
+              }}
               autoFocus
             />
+            {codeError && <p style={{ color: 'red' }}>{codeError}</p>}
             <button type="submit">Join</button>
             <button type="button" onClick={close}>Cancel</button>
           </form>
