@@ -53,6 +53,12 @@ function RoomDetails({ user }) {
         };
     }, [code, user._id]);
 
+    useEffect(() => {
+        if (isPlayer && (room?.status === 'active' || room?.status === 'finished')) {
+            navigate(`/game/${room.code}`);
+        }
+    }, [isPlayer, room?.status, room?.code, navigate]);
+
     function handleJoin() {
         setBusy(true);
         setActionError('');

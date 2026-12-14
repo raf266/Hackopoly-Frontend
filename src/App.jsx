@@ -10,6 +10,7 @@ import { connectSocket, disconnectSocket } from "./socket/socket";
 import Lobby from "./pages/rooms/Lobby";
 import CreateRoom from "./pages/rooms/CreateRoom";
 import RoomDetails from "./pages/rooms/RoomDetails";
+import GamePage from "./pages/game/GamePage";
 
 function App() {
   function  getUserFromToken (){
@@ -47,6 +48,7 @@ function App() {
         <Route path="/lobby" element={user ? <Lobby /> : <Navigate to="/sign-in" />} />
         <Route path="/create-room" element={user ? <CreateRoom /> : <Navigate to="/sign-in" />} />
         <Route path="/room/:code" element={user ? <RoomDetails user={user} /> : <Navigate to="/sign-in" />} />
+        <Route path="/game/:code" element={user ? <GamePage user={user} /> : <Navigate to="/sign-in" />} />
       </Routes>
     </div>
   );
