@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import { GameProvider, useGame } from "../../context/GameContext";
+import DiceRoller from "../../components/game/DiceRoller";
 
 // Member 4 replaces the board section with <Board />, Member 2 adds <DiceRoller />,
 // <TurnIndicator /> and <PlayerList />, Member 3 adds <ChallengeModal />.
@@ -9,8 +10,8 @@ function GameScreen() {
   const navigate = useNavigate();
   const {
     room, loading, error, board, players, currentPlayer, myPlayer,
-    isMyTurn, canRoll, canEndTurn, lastRoll, challenge, hasMyOpenChallenge, winners,
-    rollDice, endTurn, giveUpChallenge,
+    isMyTurn, canEndTurn, challenge, hasMyOpenChallenge, winners,
+    endTurn, giveUpChallenge,
   } = useGame();
 
   useEffect(() => {
@@ -40,11 +41,9 @@ function GameScreen() {
       )}
 
       {!winners && <h2>{isMyTurn ? "Your turn" : `${currentPlayer?.user?.username}'s turn`}</h2>}
-      {lastRoll && <p>Rolled a {lastRoll.roll}</p>}
-
       {!winners && (
         <>
-          <button onClick={rollDice} disabled={!canRoll}>Roll dice</button>
+          <DiceRoller />
           <button onClick={endTurn} disabled={!canEndTurn}>End turn</button>
         </>
       )}
