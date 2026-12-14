@@ -35,8 +35,12 @@ function Face({ value }) {
 }
 
 export default function DiceRoller() {
-  const { canRoll, rollDice, lastRoll, room, players } = useGame();
-  const [waiting, setWaiting] = useState(false); 
+  const {
+    canRoll, rollDice, lastRoll, room, players,
+    isMyTurn, canEndTurn, endTurn, hasMyOpenChallenge,
+  } = useGame();
+  const [waiting, setWaiting] = useState(false);
+  const [ending, setEnding] = useState(false); // End turn clicked, server hasn't answered yet
   const [doneFor, setDoneFor] = useState(null); 
   const [spins, setSpins] = useState(0); 
   const seenRoll = useRef(null);
@@ -51,8 +55,21 @@ export default function DiceRoller() {
 
   async function handleRoll() {
     setWaiting(true);
-    await rollDice(); 
+    await rollDice();
     setWaiting(false);
+  }
+
+  async function handleEndTurn() {
+    setEnding(true);
+    await endTurn(); // errors are shown by the game page
+    setEnding(false);
+  }
+
+  // why End turn is greyed out
+  let endHint = "";
+  if (isMyTurn && !canEndTurn) {
+    if (!room?.turnRolled) endHint = "Roll the dice first";
+    else if (hasMyOpenChallenge) endHint = "Solve or give up the challenge first";
   }
 
   const tumbling = Boolean(lastRoll && doneFor !== lastRoll);
@@ -91,6 +108,15 @@ export default function DiceRoller() {
       </button>
 
       <p className="dice-label" aria-live="polite">{label}</p>
+
+      {isMyTurn && room?.status === "active" && (
+        <div className="dice-end">
+          <button type="button" onClick={handleEndTurn} disabled={!canEndTurn || ending}>
+            {ending ? "Ending..." : "End turn"}
+          </button>
+          {endHint && <p className="dice-end__hint">{endHint}</p>}
+        </div>
+      )}
     </div>
   );
 }

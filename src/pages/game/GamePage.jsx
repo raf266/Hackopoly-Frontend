@@ -2,15 +2,17 @@ import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import { GameProvider, useGame } from "../../context/GameContext";
 import DiceRoller from "../../components/game/DiceRoller";
-import TurnIndicator from "../../components/game/TurnIndicator";
+import PlayerList from "../../components/game/PlayerList";
+import Board from "../../components/game/Board";
+import "./GamePage.css";
 
-// Member 4 replaces the board section with <Board />, Member 2 adds <DiceRoller />,
-// <TurnIndicator /> and <PlayerList />, Member 3 adds <ChallengeModal />.
+// Member 4 replaces the board section with <Board />, Member 2 adds <DiceRoller />
+// and <PlayerList />, Member 3 adds <ChallengeModal />.
 
 function GameScreen() {
   const navigate = useNavigate();
   const {
-    room, loading, error, board, players, myPlayer,
+    room, loading, error, players,
     challenge, hasMyOpenChallenge, winners,
     giveUpChallenge,
   } = useGame();
@@ -30,49 +32,40 @@ function GameScreen() {
   if (loading || room.status === "waiting") return <p>Loading game...</p>;
 
   return (
-    <div>
-      <h1>{room.name || "Hackopoly"}</h1>
-      {error && <p className="error">{error}</p>}
+    <div className="game-page">
+      <header className="game-page__header">
+        <h1>{room.name || "Hackopoly"}</h1>
+        {error && <p className="error">{error}</p>}
 
-      {winners && (
-        <h2>
-          Game over! Winner:{" "}
-          {players.filter((p) => winners.includes(String(p.user._id))).map((p) => p.user.username).join(" & ")}
-        </h2>
-      )}
+        {winners && (
+          <h2>
+            Game over! Winner:{" "}
+            {players.filter((p) => winners.includes(String(p.user._id))).map((p) => p.user.username).join(" & ")}
+          </h2>
+        )}
+      </header>
 
-      <TurnIndicator />
-      {!winners && <DiceRoller />}
+      <div className="game-page__layout">
+        {/* left: the board and everything you do on it */}
+        <main className="game-page__main">
+          {/* tiles round the edge, dice in the middle */}
+          <Board>{!winners && <DiceRoller />}</Board>
 
-      {(challenge || hasMyOpenChallenge) && (
-        <div>
-          <h3>Challenge open</h3>
-          {challenge?.challenge?.title && <p>{challenge.challenge.title}</p>}
-          <button onClick={giveUpChallenge}>Give up</button>
-        </div>
-      )}
+          {(challenge || hasMyOpenChallenge) && (
+            <div>
+              <h3>Challenge open</h3>
+              {challenge?.challenge?.title && <p>{challenge.challenge.title}</p>}
+              <button onClick={giveUpChallenge}>Give up</button>
+            </div>
+          )}
+        </main>
 
-      <h3>Players</h3>
-      <ul>
-        {players.map((p) => (
-          <li key={p.user._id}>
-            {p.user.username} · {p.coins} coins · square {p.position}
-            {p === myPlayer && " (you)"}
-          </li>
-        ))}
-      </ul>
-
-      <h3>Board</h3>
-      <ol start={0}>
-        {board.map((t) => (
-          <li key={String(t.territoryId)}>
-            {t.name} ({t.category}, {t.value}) — {t.ownerName ? `owned by ${t.ownerName}` : "free"}
-            {t.playersHere.length > 0 && ` · here: ${t.playersHere.map((p) => p.user.username).join(", ")}`}
-          </li>
-        ))}
-      </ol>
-
-      <button onClick={() => navigate("/lobby")}>Back to Lobby</button>
+        {/* right: the players, next to the board */}
+        <aside className="game-page__side">
+          <PlayerList />
+          <button onClick={() => navigate("/lobby")}>Back to Lobby</button>
+        </aside>
+      </div>
     </div>
   );
 }

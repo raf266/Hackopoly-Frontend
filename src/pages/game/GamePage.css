@@ -1,0 +1,45 @@
+.game-page {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+
+/* board on the left, players on the right */
+.game-page__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  gap: 24px;
+  align-items: start;
+}
+
+.game-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* the players stay in view while you scroll the board */
+.game-page__side {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.game-page__side .player-panel {
+  max-width: none;
+}
+
+/* narrow screens: one column, players under the board */
+@media (max-width: 800px) {
+  .game-page__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .game-page__side {
+    position: static;
+  }
+}

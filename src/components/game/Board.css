@@ -1,0 +1,41 @@
+/* layout only: tiles round the edge of a 4×3 grid, dice in the middle */
+.board__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto minmax(220px, auto) auto;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* each piece of a tile on its own line */
+.tile > span {
+  display: block;
+}
+
+/* player tokens standing on a tile */
+.tile__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.token {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #2a1a0e;
+}
+
+/* middle of the board (dice) */
+.board__center {
+  grid-row: 2;
+  grid-column: 2 / 4;
+  display: grid;
+  place-items: center;
+}
