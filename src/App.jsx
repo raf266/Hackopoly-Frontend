@@ -38,12 +38,12 @@ function App() {
     <div>
       <Navbar user={user} handleLogout={handleLogout} />
       <Routes>
-        <Route path="/" element={<Homepage />} />
+        <Route path="/" element={<Homepage user={user} />} />
         <Route path="/sign-up" element={<SignupPage />} />
         <Route path="/sign-in" element={<SignInPage setUser={setUser} />} />
         <Route
           path="/dashboard"
-          element={user ? <Dashboard user={user} /> : <Navigate to="/sign-in" />}
+          element={user ? <div className="plain-page"><Dashboard user={user} /></div> : <Navigate to="/sign-in" />}
         />
         <Route path="/lobby" element={user ? <Lobby /> : <Navigate to="/sign-in" />} />
         <Route path="/create-room" element={user ? <CreateRoom /> : <Navigate to="/sign-in" />} />

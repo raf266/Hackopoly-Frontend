@@ -1,12 +1,9 @@
-import { Link, NavLink, useLocation } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import Logo from './hackopoly/Logo.jsx'
 
 function Navbar({ user, handleLogout }) {
-  const { pathname } = useLocation()
-  // every page but the dashboard uses the loud green look
-  const loud = pathname === '/' || pathname === '/sign-in' || pathname === '/sign-up' || pathname === '/lobby' || pathname === '/create-room' || pathname.startsWith('/room/') || pathname.startsWith('/game/')
   return (
-    <nav className={`nav${loud ? ' nav--loud' : ''}`}>
+    <nav className='nav nav--loud'>
       <Link className='nav__brand' to='/'><Logo className='nav__logo' />Hackopoly</Link>
       <div className='nav__links'>
         {user
