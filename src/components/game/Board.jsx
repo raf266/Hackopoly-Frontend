@@ -1,5 +1,5 @@
 import { useGame } from "../../context/GameContext";
-import { colorFor } from "./playerColors";
+import { ico, tokenOf } from "../hackopoly/art";
 import "./Board.css";
 
 const idOf = (value) => String(value?._id ?? value ?? "");
@@ -67,11 +67,9 @@ export default function Board({ children }) {
                     <span
                       key={id}
                       className={`token${id === currentId ? " token--current" : ""}`}
-                      style={{ background: colorFor(p.turnOrder) }}
                       title={p.user?.username}
-                    >
-                      {p.user?.username?.charAt(0).toUpperCase()}
-                    </span>
+                      dangerouslySetInnerHTML={{ __html: ico(tokenOf(p)) }}
+                    />
                   );
                 })}
               </span>
