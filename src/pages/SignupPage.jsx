@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
+import TokenIcon from "../components/hackopoly/TokenIcon";
+import "./Auth.css";
 import { signUp } from "../services/authService";
 
 function Signup() {
@@ -38,12 +40,21 @@ function Signup() {
   };
 
   return (
-    <main>
-      <h1>Sign Up</h1>
-      <p className="error">{error}</p>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="username">Username:</label>
+    <main className="auth">
+      <section className="auth__hero">
+        <p className="auth__kicker">New player</p>
+        <h1>Sign up</h1>
+        <p className="auth__line">Claim your handle before you claim any servers.</p>
+        <div className="auth__cast" aria-hidden="true">
+          <TokenIcon token="usb" object className="auth__tok" />
+          <TokenIcon token="key" object className="auth__tok" />
+          <TokenIcon token="bot" object className="auth__tok" />
+        </div>
+      </section>
+
+      <section className="auth__card">
+        <form className="auth__form" onSubmit={handleSubmit}>
+          <label htmlFor="username">Username</label>
           <input
             type="text"
             id="username"
@@ -52,9 +63,7 @@ function Signup() {
             onChange={handleChange}
             required
           />
-        </div>
-        <div>
-          <label htmlFor="password">Password:</label>
+          <label htmlFor="password">Password</label>
           <input
             type="password"
             id="password"
@@ -63,9 +72,7 @@ function Signup() {
             onChange={handleChange}
             required
           />
-        </div>
-        <div>
-          <label htmlFor="confirm">Confirm Password:</label>
+          <label htmlFor="confirm">Confirm password</label>
           <input
             type="password"
             id="confirm"
@@ -74,12 +81,18 @@ function Signup() {
             onChange={handleChange}
             required
           />
-        </div>
-        <div>
-          <button disabled={isFormInvalid() || submitting}>{submitting ? 'Signing up...' : 'Sign Up'}</button>
-          <button onClick={() => navigate("/")}>Cancel</button>
-        </div>
-      </form>
+          <p className="auth__error" role="alert">
+            {error || (passwordConf && password !== passwordConf ? "Passwords don't match yet." : "")}
+          </p>
+          <div className="auth__buttons">
+            <button className="auth__pill auth__pill--dark" disabled={isFormInvalid() || submitting}>
+              {submitting ? "Signing up..." : "Sign up"}
+            </button>
+            <button className="auth__pill" type="button" onClick={() => navigate("/")}>Cancel</button>
+          </div>
+        </form>
+        <p className="auth__switch">Already have an account? <Link to="/sign-in">Sign in</Link></p>
+      </section>
     </main>
   );
 }
