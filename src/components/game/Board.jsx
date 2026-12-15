@@ -1,22 +1,18 @@
 import { useGame } from "../../context/GameContext";
-import TokenIcon from "../hackopoly/TokenIcon";
-import { tokenOf } from "../hackopoly/art";
-import { BAND, TILE_ART, CORNERS } from "./boardArt";
+import { colorFor } from "./playerColors";
 import "./Board.css";
 
 const idOf = (value) => String(value?._id ?? value ?? "");
 
-// 10 servers round the edge of a 5×4 grid, clockwise like the sketch.
-// The four corners are decoration (Start, Quarantine, Alert, Breach).
-//   S 0 1 2 Q
-//   9 · · · 3
-//   8 · · · 4
-//   B 7 6 5 A
+// 10 squares go round the edge of a 4×3 grid, clockwise from the top-left corner:
+//   0 1 2 3
+//   9 · · 4
+//   8 7 6 5
 function gridSpot(index) {
-  if (index <= 2) return { row: 1, col: index + 2 }; // top, left → right
-  if (index <= 4) return { row: index - 1, col: 5 }; // right side, down
-  if (index <= 7) return { row: 4, col: 9 - index }; // bottom, right → left
-  return { row: 11 - index, col: 1 }; // left side, up (8, 9)
+  if (index <= 3) return { row: 1, col: index + 1 }; // top row, left → right
+  if (index === 4) return { row: 2, col: 4 }; // right side
+  if (index <= 8) return { row: 3, col: 9 - index }; // bottom row, right → left
+  return { row: 2, col: 1 }; // left side (9)
 }
 
 export default function Board({ children }) {
@@ -24,7 +20,6 @@ export default function Board({ children }) {
   if (!board || !players) return null;
 
   const currentId = idOf(currentPlayer?.user);
-  const ownerOf = (t) => players.find((p) => idOf(p.user) === idOf(t.owner));
 
   return (
     <div className="board">
@@ -33,7 +28,6 @@ export default function Board({ children }) {
           const index = t.boardIndex ?? i;
           const { row, col } = gridSpot(index);
           const here = t.playersHere ?? [];
-          const owner = t.owner ? ownerOf(t) : null;
 
           const label = [
             `Square ${index}: ${t.name ?? "Loading"}`,
@@ -49,77 +43,49 @@ export default function Board({ children }) {
           return (
             <li
               key={String(t.territoryId)}
-              className={`tile tile--${row === 1 || row === 4 ? "row" : "side"}${t.isMine ? " tile--mine" : ""}${t.frozen ? " tile--frozen" : ""}`}
-              style={{ gridRow: row, gridColumn: col, "--band": BAND[index % BAND.length] }}
+              className={`tile${t.isMine ? " tile--mine" : ""}${t.frozen ? " tile--frozen" : ""}`}
+              style={{ gridRow: row, gridColumn: col }}
               aria-label={label}
             >
-              <span className="tile__band" aria-hidden="true">
-                <span className="tile__index">{String(index).padStart(2, "0")}</span>
-                <span className="tile__category">{t.category}</span>
-              </span>
-
-              <span className="tile__art" aria-hidden="true">
-                {TILE_ART[index]}
-                {here.length > 0 && (
-                  <span className="tile__tokens">
-                    {here.map((p) => {
-                      const id = idOf(p.user);
-                      return (
-                        <span
-                          key={id}
-                          className={`token${id === currentId ? " token--current" : ""}`}
-                          title={p.user?.username}
-                        >
-                          <TokenIcon token={tokenOf(p)} />
-                        </span>
-                      );
-                    })}
+              <span className="tile__top" aria-hidden="true">
+                <span className="tile__index">{index}</span>
+                {t.value != null && (
+                  <span className="tile__value">
+                    <span className="tile__coin" />
+                    {t.value}
                   </span>
                 )}
               </span>
 
-              <span className="tile__foot" aria-hidden="true">
-                <span className="tile__name">{t.name ?? "…"}</span>
-                <span className="tile__meta">
-                  {t.value != null && (
-                    <span className="tile__value">
-                      <span className="tile__coin" />
-                      {t.value}
+              <span className="tile__name" aria-hidden="true">{t.name ?? "…"}</span>
+              <span className="tile__category" aria-hidden="true">{t.category}</span>
+
+              <span className="tile__tokens" aria-hidden="true">
+                {here.map((p) => {
+                  const id = idOf(p.user);
+                  return (
+                    <span
+                      key={id}
+                      className={`token${id === currentId ? " token--current" : ""}`}
+                      style={{ background: colorFor(p.turnOrder) }}
+                      title={p.user?.username}
+                    >
+                      {p.user?.username?.charAt(0).toUpperCase()}
                     </span>
-                  )}
-                  <span className={`tile__owner${owner ? "" : " tile__owner--free"}`}>
-                    {owner && <TokenIcon token={tokenOf(owner)} />}
-                    {t.frozen ? "Frozen" : t.ownerName ?? "Free"}
-                  </span>
-                </span>
+                  );
+                })}
+              </span>
+
+              <span className={`tile__owner${t.owner ? "" : " tile__owner--free"}`} aria-hidden="true">
+                {t.frozen ? "Frozen" : t.ownerName ?? "Free"}
               </span>
             </li>
           );
         })}
 
-        {/* corners: decoration only, nobody lands here */}
-        {CORNERS.map((c) => (
-          <li
-            key={c.key}
-            className={`corner corner--${c.key}`}
-            style={{ gridRow: c.row, gridColumn: c.col }}
-            aria-hidden="true"
-          >
-            <span className="corner__art">{c.art}</span>
-            <span className="corner__name">{c.name}</span>
-            <span className="corner__note">{c.note}</span>
-          </li>
-        ))}
-
-        {/* the middle: a pixel SYSTEM window holding the dice */}
-        <li className="board__center">
-          <section className="pixel-window" aria-label="Dice">
-            <header className="pixel-window__bar">
-              <span>SYSTEM // DICE.EXE</span>
-              <span className="pixel-window__x" aria-hidden="true">X</span>
-            </header>
-            <div className="pixel-window__body">{children}</div>
-          </section>
+        {/* the middle of the board */}
+        <li className="board__center" aria-label="Dice">
+          {children}
         </li>
       </ol>
     </div>
