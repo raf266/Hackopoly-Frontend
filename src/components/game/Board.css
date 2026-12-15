@@ -1,41 +1,349 @@
-/* layout only: tiles round the edge of a 4×3 grid, dice in the middle */
-.board__tiles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: auto minmax(220px, auto) auto;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* the board: flat paper-cut tiles round a 5×4 grid, a pixel SYSTEM window in the middle */
+.board {
+  --ink-line: #0a0f0c;
+  --pixel: Silkscreen, "VT323", monospace;
+  overflow-x: auto;
+  padding: 14px;
+  background:
+    radial-gradient(70% 70% at 50% 55%, #28925b40, transparent 70%),
+    #020604;
+  border: 5px solid #0a0f0c;
+  border-radius: 26px;
+  box-shadow: 10px 10px 0 #0a0f0c;
 }
 
-/* each piece of a tile on its own line */
-.tile > span {
+.board__tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  gap: 6px;
+  min-width: 760px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background:
+    linear-gradient(#b2ec2f0d 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #b2ec2f0d 1px, transparent 1px) 0 0 / 24px 24px,
+    #030a06;
+  border: 3px solid #28925b;
+  border-radius: 12px;
+}
+
+/* ---------- one server ---------- */
+.tile,
+.corner {
+  display: flex;
+  flex-direction: column;
+  min-height: 168px;
+  overflow: hidden;
+  background: #f4f0e6;
+  border: 3px solid var(--ink-line);
+  border-radius: 6px;
+  box-shadow: 0 4px 0 #000a;
+  color: var(--ink-line);
+  font-family: Figtree, sans-serif;
+}
+
+.tile > span,
+.corner > span {
   display: block;
 }
 
-/* player tokens standing on a tile */
+/* coloured strip across the top, like a property deed */
+.tile__band {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 8px;
+  background: var(--band);
+  border-bottom: 3px solid var(--ink-line);
+  color: #fff;
+}
+
+.tile__index {
+  font: 12px var(--pixel);
+}
+
+.tile__category {
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* the picture, on a tint of the band colour */
+.tile__art {
+  position: relative;
+  flex: 1;
+  min-height: 72px;
+  padding: 4px 8px 0;
+  background: color-mix(in srgb, var(--band) 22%, #f4f0e6);
+}
+
+.tile__art svg,
+.corner__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 84px;
+}
+
+/* tokens standing on the server sit over the picture */
 .tile__tokens {
+  position: absolute;
+  inset: auto 6px 4px;
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+.tile__foot {
+  padding: 5px 8px 6px;
+  border-top: 3px solid var(--ink-line);
+}
+
+.tile__name {
+  display: block;
+  font: 900 13px/1.1 Montserrat, Figtree, sans-serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.tile__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.tile__value {
+  display: flex;
+  align-items: center;
   gap: 4px;
+  font: 11px var(--pixel);
+}
+
+.tile__coin {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--ink-line);
+  border-radius: 50%;
+  background: #ffc53d;
+}
+
+/* who owns it: their token in a chip */
+.tile__owner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 1px 6px 1px 2px;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff;
+  background: var(--ink-line);
+  border-radius: 99px;
+}
+
+.tile__owner .token-icon {
+  flex: none;
+  width: 16px;
+  height: 18px;
+}
+
+.tile__owner--free {
+  padding-left: 6px;
+  color: #5b6170;
+  background: none;
+  border: 1.5px dashed #5b6170;
+}
+
+/* your servers glow green */
+.tile--mine {
+  border-color: #b2ec2f;
+  box-shadow: 0 0 0 2px var(--ink-line), 0 0 22px #b2ec2f99;
+}
+
+.tile--mine .tile__owner {
+  color: var(--ink-line);
+  background: #b2ec2f;
+}
+
+/* frozen servers go icy */
+.tile--frozen .tile__art {
+  background: #d8f1ff;
+}
+
+.tile--frozen .tile__art svg {
+  filter: grayscale(0.6) brightness(1.1);
+}
+
+.tile--frozen .tile__owner {
+  color: var(--ink-line);
+  background: #6cc5f0;
 }
 
 .token {
+  display: block;
+  width: 30px;
+  height: 33px;
+  filter: drop-shadow(0 2px 0 #000a);
+}
+
+.token .token-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.token--current {
+  animation: token-hop 1s ease-in-out infinite;
+}
+
+@keyframes token-hop {
+  50% { transform: translateY(-4px); }
+}
+
+/* ---------- corners ---------- */
+.corner {
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px;
+  text-align: center;
+  background: #1a1f26;
+  color: #f4f0e6;
+}
+
+.corner__art {
+  width: 100%;
+  flex: 1;
+}
+
+.corner__name {
+  font: 14px var(--pixel);
+  letter-spacing: 0.04em;
+}
+
+.corner__note {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+.corner--start { background: #0d3a22; }
+.corner--start .corner__name { color: #b2ec2f; }
+.corner--quarantine .corner__name { color: #9fd65c; }
+.corner--alert { background: #3a2a0a; }
+.corner--alert .corner__name { color: #ffb020; }
+.corner--breach { background: #3a0d14; }
+.corner--breach .corner__name { color: #ff3b57; }
+
+/* ---------- middle: a pixel SYSTEM window ---------- */
+.board__center {
+  grid-row: 2 / 4;
+  grid-column: 2 / 5;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background:
+    radial-gradient(#b2ec2f22 1.5px, transparent 1.5px) 0 0 / 14px 14px,
+    radial-gradient(circle at 50% 50%, #b2ec2f22, #0000 65%);
+}
+
+/* shared with the game page's alerts */
+.pixel-window {
+  width: min(100%, 380px);
+  background: #0b0f1d;
+  border: 4px solid #6ce5ff;
+  box-shadow: 8px 8px 0 #7b3fe4;
+  font-family: var(--pixel, Silkscreen, monospace);
+  image-rendering: pixelated;
+}
+
+.pixel-window__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 4px 4px 10px;
+  font-size: 13px;
+  color: #fff;
+  background: #1f4fe0;
+  border-bottom: 4px solid #6ce5ff;
+}
+
+.pixel-window__x {
   display: grid;
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-  font-size: 0.7rem;
-  font-weight: 800;
-  color: #2a1a0e;
+  font-size: 12px;
+  line-height: 1;
+  background: #ff3b57;
+  border: 2px solid #fff;
 }
 
-/* middle of the board (dice) */
-.board__center {
-  grid-row: 2;
-  grid-column: 2 / 4;
+.pixel-window__body {
   display: grid;
   place-items: center;
+  padding: 18px 16px 20px;
+}
+
+/* the red alert version */
+.pixel-window--alert {
+  width: 100%;
+  border-color: #ff8fa0;
+  box-shadow: 8px 8px 0 #7a0f22;
+}
+
+.pixel-window--alert .pixel-window__bar {
+  background: #d81f3d;
+  border-color: #ff8fa0;
+}
+
+.pixel-window--alert .pixel-window__x {
+  color: #d81f3d;
+  background: #fff;
+}
+
+/* the dice inside the window speak pixel too */
+.board__center .dice-label {
+  font: 13px var(--pixel);
+  color: #6ce5ff;
+  text-align: center;
+}
+
+.board__center .dice-end button {
+  min-height: 40px;
+  font: 14px var(--pixel);
+  color: #0b0f1d;
+  background: #b2ec2f;
+  border: 3px solid #fff;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #0f7a44;
+}
+
+.board__center .dice-end button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #0f7a44;
+}
+
+.board__center .dice-end__hint {
+  font: 11px var(--pixel);
+  color: #8fa7c9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .token--current { animation: none; }
 }

@@ -1,5 +1,7 @@
 import { useGame } from "../../context/GameContext";
-import { colorFor } from "./playerColors";
+import TokenIcon from "../hackopoly/TokenIcon";
+import { tokenOf } from "../hackopoly/art";
+import "../hackopoly/hackopoly.css";
 import "./PlayerList.css";
 
 const idOf = (value) => String(value?._id ?? value ?? "");
@@ -51,12 +53,8 @@ export default function PlayerList() {
               className={`player-item${isCurrent ? " player-item--current" : ""}`}
               aria-current={isCurrent ? "true" : undefined}
             >
-              <span
-                className="player-item__avatar"
-                style={{ background: colorFor(p.turnOrder) }}
-                aria-hidden="true"
-              >
-                {name.charAt(0).toUpperCase()}
+              <span className="player-item__avatar" aria-hidden="true">
+                <TokenIcon token={tokenOf(p)} className="player-item__token" />
                 <span className={`player-item__dot player-item__dot--${status.cls}`} />
               </span>
 

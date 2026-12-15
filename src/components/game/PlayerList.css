@@ -1,28 +1,33 @@
+/* players: a white comic card with an ink edge and hard shadow, like the homepage */
 .player-panel {
-  --pp-bg-top: #2a1a0e;
-  --pp-bg-bottom: #160d06;
-  --pp-line: rgba(232, 184, 102, 0.22);
-  --pp-hover: rgba(255, 236, 205, 0.05);
-  --pp-current: rgba(232, 184, 102, 0.12);
-  --pp-gold: #e8b866;
-  --pp-text: #f3ece2;
-  --pp-muted: rgba(243, 236, 226, 0.55);
+  --pp-ink: #0a0f0c;
+  --pp-g: #b2ec2f;
+  --pp-pale: #e0fac0;
+  --pp-heavy: Montserrat, "Arial Black", system-ui, sans-serif;
 
   width: 100%;
   max-width: 460px;
-  padding: 10px;
-  color: var(--pp-text);
-  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
-  background: linear-gradient(180deg, var(--pp-bg-top), var(--pp-bg-bottom));
-  border: 1px solid var(--pp-line);
-  border-radius: 14px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  padding: 18px 14px 14px;
+  color: var(--pp-ink);
+  font-family: Figtree, system-ui, sans-serif;
+  background: #fff;
+  border: 4px solid var(--pp-ink);
+  border-radius: 20px;
+  box-shadow: 8px 8px 0 var(--pp-ink);
+}
+
+.player-panel::before {
+  content: "Players";
+  display: block;
+  margin: 0 4px 12px;
+  font: 900 26px/1 var(--pp-heavy);
+  text-transform: uppercase;
 }
 
 .player-panel__list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -33,61 +38,48 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  transition: background 0.25s;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 3px solid var(--pp-ink);
+  border-radius: 14px;
+  background: #fff;
+  color: #0a0f0c;
+  transition: transform 0.15s, box-shadow 0.15s;
 }
 
-.player-item:hover {
-  background: var(--pp-hover);
-}
-
-/* whose turn it is: lighter row + gold bar on the left */
-.player-item--current,
-.player-item--current:hover {
-  background: var(--pp-current);
-}
-
-.player-item--current::before {
-  content: "";
-  position: absolute;
-  left: -10px;
-  top: 8px;
-  bottom: 8px;
-  width: 4px;
-  background: var(--pp-gold);
-  border-radius: 0 4px 4px 0;
+/* whose turn it is: green card that pops out */
+.player-item--current {
+  background: var(--pp-g);
+  box-shadow: 4px 4px 0 var(--pp-ink);
+  transform: translate(-2px, -2px);
 }
 
 .player-item__avatar {
   position: relative;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: #2a1a0e;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  width: 44px;
+  height: 48px;
+}
+
+.player-item__token {
+  width: 100%;
+  height: 100%;
 }
 
 /* online dot on the avatar's corner */
 .player-item__dot {
   position: absolute;
-  right: -1px;
-  bottom: -1px;
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--pp-bg-top);
+  right: -2px;
+  bottom: -2px;
+  width: 13px;
+  height: 13px;
+  border: 2.5px solid var(--pp-ink);
   border-radius: 50%;
 }
 
-.player-item__dot--online { background: #46d17a; }
-.player-item__dot--offline { background: #7a7068; }
-.player-item__dot--unknown { background: var(--pp-bg-top); box-shadow: inset 0 0 0 2px #7a7068; }
+.player-item__dot--online { background: var(--pp-g); }
+.player-item__dot--offline { background: #9aa4a8; }
+.player-item__dot--unknown { background: #fff; }
 
 .player-item__info {
   display: flex;
@@ -101,8 +93,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 1.05rem;
-  font-weight: 600;
+  font: 900 16px var(--pp-heavy);
+  text-transform: uppercase;
 }
 
 .player-item__username {
@@ -113,24 +105,27 @@
 
 .player-item__crown {
   flex: none;
-  color: var(--pp-gold);
+  color: var(--pp-ink);
+  fill: #ffc53d;
+}
+
+.player-item__crown path {
+  fill: #ffc53d;
 }
 
 .player-item__tag {
   flex: none;
-  padding: 1px 7px;
-  font-size: 0.62rem;
-  font-weight: 700;
+  padding: 2px 8px;
+  font: 900 10px var(--pp-heavy);
   letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--pp-gold);
-  border: 1px solid var(--pp-gold);
-  border-radius: 6px;
+  color: var(--pp-g);
+  background: var(--pp-ink);
+  border-radius: 999px;
 }
 
 .player-item__meta {
-  font-size: 0.75rem;
-  color: var(--pp-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .player-item__coins {
@@ -138,33 +133,34 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 1.05rem;
-  font-weight: 600;
+  font: 900 17px var(--pp-heavy);
   font-variant-numeric: tabular-nums;
 }
 
 .player-item__coin {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
+  border: 2.5px solid var(--pp-ink);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff3c4, var(--pp-gold) 55%, #a8782c);
+  background: #ffc53d;
 }
 
 /* ---------- footer: round number ---------- */
 .player-panel__footer {
-  margin: 8px 0 2px;
-  padding-top: 10px;
+  margin: 14px 0 0;
+  padding-top: 12px;
   text-align: center;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font: 900 13px var(--pp-heavy);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--pp-muted);
-  border-top: 1px solid var(--pp-line);
+  border-top: 3px solid var(--pp-ink);
 }
 
 .player-panel__footer strong {
-  color: var(--pp-gold);
+  padding: 2px 10px;
+  color: var(--pp-g);
+  background: var(--pp-ink);
+  border-radius: 999px;
 }
 
 .sr-only {
@@ -182,5 +178,9 @@
 @media (prefers-reduced-motion: reduce) {
   .player-item {
     transition: none;
+  }
+
+  .player-item--current {
+    transform: none;
   }
 }
