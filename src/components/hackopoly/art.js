@@ -3,74 +3,96 @@
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt() + ';');
 
-// ---------- tokens: the hacker cast as flat avatar portraits ----------
-// Head-and-shoulders, rounded-square heads, big white eyes, rosy cheeks, no outlines.
-// Drawn standing on (0,0), about 100 units tall. 'currentColor' is the token's own colour (its clothes).
-// The keys stay the same as the backend's: lock = Hacker, horse = Courier, and so on.
-const SK={light:['#f6d3b3','#eea98c'],fair:['#f2c4a0','#e39a78'],tan:['#d9a06b','#c27a48'],brown:['#a86a44','#8a4f30'],dark:['#7a4a32','#5e3523']};
-const shirt=(c='currentColor')=>`<path d="M-36 0V-5Q-36-19-21-19H21Q36-19 36-5V0Z" fill="${c}"/>`;
-const neck=(k)=>`<rect x="-9" y="-27" width="18" height="10" fill="${SK[k][1]}"/>`;
-const ears=(k)=>`<circle cx="-30" cy="-50" r="6" fill="${SK[k][0]}"/><circle cx="30" cy="-50" r="6" fill="${SK[k][0]}"/>`;
-const head=(k,fill)=>`<rect x="-29" y="-80" width="58" height="58" rx="17" fill="${fill||SK[k][0]}"/>`;
-const eyes=(y=-50,pupil='#3f2618',dx=1)=>[-12,12].map(x=>`<circle cx="${x}" cy="${y}" r="7.5" fill="#fff"/><circle cx="${x+dx}" cy="${y+.5}" r="4" fill="${pupil}"/>`).join('');
-const brows=(c,y=-62,tilt=0)=>`<rect x="-19" y="${y}" width="13" height="4" rx="2" fill="${c}" transform="rotate(${tilt} -12.5 ${y+2})"/><rect x="6" y="${y}" width="13" height="4" rx="2" fill="${c}" transform="rotate(${-tilt} 12.5 ${y+2})"/>`;
-const cheeks=(k,y=-37)=>`<circle cx="-20" cy="${y}" r="5.5" fill="${SK[k][1]}" opacity=".8"/><circle cx="20" cy="${y}" r="5.5" fill="${SK[k][1]}" opacity=".8"/>`;
-const nose=(k)=>`<rect x="-4" y="-44" width="8" height="6" rx="3" fill="${SK[k][1]}"/>`;
-const mouth=(kind='flat',c='#7a3b2e')=>kind==='smile'?`<path d="M-7-33Q0-26 7-33" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`
- :kind==='grin'?`<path d="M-8-34H8Q8-26 0-26Q-8-26-8-34Z" fill="#fff" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>`
- :kind==='smirk'?`<path d="M-6-31Q2-30 8-35" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`
- :`<rect x="-6" y="-33" width="12" height="3.2" rx="1.6" fill="${c}"/>`;
-export const T={
-lock:['Hacker','#ff3b57',
- `<rect x="-40" y="-94" width="80" height="82" rx="30" fill="currentColor"/><rect x="-33" y="-86" width="66" height="70" rx="24" fill="#000" opacity=".28"/>`+
- shirt()+neck('light')+head('light')+
- `<path d="M-31-60Q-31-90 0-90Q31-90 31-60Q22-76 0-76Q-22-76-31-60Z" fill="currentColor"/>`+
- brows('#3a2a22',-62,12)+eyes()+cheeks('light')+nose('light')+mouth('smirk')+
- `<path d="M-8-19V-6M8-19V-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`],
-horse:['Courier','#f08a1c',
- shirt()+neck('tan')+ears('tan')+head('tan')+
- `<rect x="-29" y="-66" width="6" height="18" rx="3" fill="#4a2c1a"/><rect x="23" y="-66" width="6" height="18" rx="3" fill="#4a2c1a"/>`+
- `<path d="M-31-62Q-31-90 0-90Q31-90 31-62Z" fill="currentColor"/><rect x="-2" y="-66" width="44" height="7" rx="3.5" fill="currentColor"/><path d="M-31-62Q-31-90 0-90Q31-90 31-62" fill="#000" opacity=".12"/>`+
- brows('#4a2c1a',-58,0)+eyes(-47)+cheeks('tan')+nose('tan')+mouth('smile')+
- `<rect x="8" y="-22" width="28" height="20" rx="2" fill="#c8945a"/><rect x="20" y="-22" width="4" height="20" fill="#f4e3c4"/>`],
-worm:['Phantom','#9b6cff',
- `<path d="M18-24Q40-22 46-8L34-10" fill="currentColor"/>`+shirt()+`<rect x="-9" y="-27" width="18" height="10" fill="currentColor"/>`+
- `<circle cx="-30" cy="-50" r="6" fill="currentColor"/><circle cx="30" cy="-50" r="6" fill="currentColor"/>`+head('light','currentColor')+
- `<rect x="-29" y="-62" width="58" height="22" rx="8" fill="${SK.fair[0]}"/>`+brows('#2a1f3d',-62,-14)+eyes(-51,'#2a1f3d')],
-hook:['Phisher','#3d9be0',
- `<path d="M30-12L46-100" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><path d="M46-100V-72" stroke="#3a3f46" stroke-width="1.5"/><rect x="38" y="-72" width="16" height="12" rx="1.5" fill="#fff"/><path d="M38-71L46-65L54-71" fill="none" stroke="#3d9be0" stroke-width="1.8"/>`+
- shirt()+neck('fair')+ears('fair')+head('fair')+
- `<rect x="-24" y="-94" width="48" height="20" rx="9" fill="#ffc53d"/><rect x="-40" y="-78" width="80" height="8" rx="4" fill="#ffc53d"/><rect x="-24" y="-80" width="48" height="4" fill="#e0a520"/>`+
- brows('#a0582e',-62,-6)+eyes()+cheeks('fair')+nose('fair')+mouth('grin')+
- `<circle cx="30" cy="-14" r="6" fill="${SK.fair[0]}"/>`],
-usb:['Script kiddie','#ffc53d',
- shirt()+neck('dark')+head('dark')+
- `<path d="M-30-64Q-30-90 0-90Q30-90 30-64Z" fill="#ff3b57"/><rect x="-44" y="-68" width="20" height="7" rx="3.5" fill="#ff3b57"/>`+
- `<path d="M-33-56Q-33-96 0-96Q33-96 33-56" fill="none" stroke="#2b2f36" stroke-width="6" stroke-linecap="round"/><rect x="-40" y="-62" width="12" height="22" rx="5" fill="#b2ec2f"/><rect x="28" y="-62" width="12" height="22" rx="5" fill="#b2ec2f"/>`+
- brows('#2a1a12',-63,-8)+eyes(-51,'#2a1a12')+cheeks('dark')+nose('dark')+mouth('grin','#3a1c12')+
- `<rect x="10" y="-16" width="10" height="16" rx="2" fill="#dce7e4"/><rect x="12" y="-22" width="6" height="6" fill="#9aa4a8"/>`],
-router:['Sysadmin','#5fbf3a',
- shirt()+neck('light')+ears('light')+head('light')+
- `<path d="M-30-62Q-32-86-12-88Q-6-94 4-90Q20-94 28-82Q34-74 30-62Q24-74 8-74Q-8-78-18-72Q-26-70-30-62Z" fill="#6b3f22"/>`+
- `<path d="M-29-48Q-29-20 0-20Q29-20 29-48Q24-36 16-36Q8-40 0-38Q-8-40-16-36Q-24-36-29-48Z" fill="#6b3f22"/>`+
- brows('#6b3f22',-65,-4)+eyes(-51)+
- `<circle cx="-12" cy="-51" r="10" fill="none" stroke="#2b2f36" stroke-width="3"/><circle cx="12" cy="-51" r="10" fill="none" stroke="#2b2f36" stroke-width="3"/><path d="M-2-52H2" stroke="#2b2f36" stroke-width="3"/>`+
- nose('light')+`<rect x="-6" y="-33" width="12" height="3.2" rx="1.6" fill="#f6d3b3"/>`+
- `<rect x="-34" y="-20" width="16" height="18" rx="2" fill="#fff"/><path d="M-18-16h3a4 4 0 0 1 0 8h-3" fill="none" stroke="#fff" stroke-width="3"/><path d="M-30-26q-2-3 0-6M-24-26q-2-3 0-6" stroke="#dce7e4" stroke-width="2" fill="none" stroke-linecap="round"/>`],
-key:['Spy','#d9b27c',
- shirt()+`<path d="M-21-19L0 0L21-19H12L0-8L-12-19Z" fill="#b08a50"/>`+neck('light')+ears('light')+head('light')+
- `<rect x="-22" y="-98" width="44" height="22" rx="7" fill="#2a2f38"/><rect x="-22" y="-82" width="44" height="6" fill="#d9b27c"/><rect x="-44" y="-78" width="88" height="8" rx="4" fill="#2a2f38"/>`+
- `<rect x="-22" y="-57" width="18" height="11" rx="4" fill="#1a1d22"/><rect x="4" y="-57" width="18" height="11" rx="4" fill="#1a1d22"/><rect x="-4" y="-54" width="8" height="3" fill="#1a1d22"/>`+
- `<rect x="-19" y="-55" width="5" height="3" rx="1.5" fill="#fff" opacity=".5"/>`+
- cheeks('light')+nose('light')+mouth('flat')+
- `<circle cx="27" cy="-12" r="6" fill="none" stroke="#ffc53d" stroke-width="3.5"/><path d="M27-6V6M27 0h5" stroke="#ffc53d" stroke-width="3.5"/>`],
-bot:['Bot','#b8c4cc',
- `<path d="M0-82V-94" stroke="#8a96a0" stroke-width="4"/><circle cy="-98" r="5.5" fill="#ff3b57"/>`+
- shirt('#8a96a0')+`<rect x="-9" y="-27" width="18" height="10" fill="#6c7780"/>`+
- `<rect x="-36" y="-60" width="8" height="18" rx="3" fill="#8a96a0"/><rect x="28" y="-60" width="8" height="18" rx="3" fill="#8a96a0"/>`+
- head('', 'currentColor')+`<rect x="-22" y="-71" width="44" height="34" rx="10" fill="#1d2430"/>`+
- `<rect x="-15" y="-61" width="9" height="9" rx="2.5" fill="#ff3b57"/><rect x="6" y="-61" width="9" height="9" rx="2.5" fill="#ff3b57"/><rect x="-6" y="-47" width="12" height="3" rx="1.5" fill="#b2ec2f"/>`+
- `<circle cx="-17" cy="-45" r="3.5" fill="#ff8fb0" opacity=".7"/><circle cx="17" cy="-45" r="3.5" fill="#ff8fb0" opacity=".7"/>`]};
+// ---------- tokens: the players as rubber-hose sticker characters ----------
+// Cyber security things with legs: thick black outlines, cream bodies, one accent colour ('currentColor',
+// the token's own colour) with a halftone dot texture, sleepy side-eyes, gloves and big sneakers,
+// all inside a cream sticker border. Drawn standing on (0,0); the keys stay the same as the backend's.
+const STICKERS=(()=>{
+const K = '#111', CR = '#fbf4e2';
+const ol = `stroke="${K}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"`;
+const C = (d) => `<path d="${d}" fill="${CR}" ${ol}/>`;                       // cream shape
+const A = (d) => `<path d="${d}" fill="currentColor"/><path d="${d}" fill="url(#hk-dots)"/><path d="${d}" fill="none" ${ol}/>`; // accent + halftone
+const L = (d, w = 3.2) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const tube = (d, w, f = CR) => `<path d="${d}" fill="none" stroke="${K}" stroke-width="${w + 6.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+// sleepy side-eye: white eyes, heavy lids in the body colour, pupils looking right, "=" brows
+const eye = (x, y, lid) => `<ellipse cx="${x}" cy="${y}" rx="6.4" ry="8" fill="#fff"/><circle cx="${x + 2.6}" cy="${y + 2.6}" r="3.3" fill="${K}"/>`
+  + `<path d="M${x - 6.4} ${y - 1}A6.4 8 0 0 1 ${x + 6.4} ${y - 1}Z" fill="${lid}"/><path d="M${x - 6.4} ${y - 1}H${x + 6.4}" ${ol} fill="none"/><ellipse cx="${x}" cy="${y}" rx="6.4" ry="8" fill="none" ${ol}/>`;
+const eyes = (x, y, lid = CR) => eye(x - 6.2, y, lid) + eye(x + 6.2, y, lid) + L(`M${x - 11} ${y - 13}h7M${x - 11} ${y - 16.5}h7M${x + 4} ${y - 13}h7M${x + 4} ${y - 16.5}h7`, 2);
+
+// rubber-hose legs in a walking step, big sneakers with a coloured stripe
+const shoe = (x, y, back = false) => back
+  ? C(`M${x + 6} ${y}v-6q0-7-8-7q-9 0-13 8q-2 5 2 5z`) + `<path d="M${x - 13} ${y - 4}h19" stroke="currentColor" stroke-width="3"/>` + L(`M${x - 14} ${y - 3}h20`, 2.4)
+  : C(`M${x - 6} ${y}v-6q0-7 8-7q9 0 13 8q2 5-2 5z`) + `<path d="M${x - 6} ${y - 4}h19" stroke="currentColor" stroke-width="3"/>` + L(`M${x - 6} ${y - 3}h20`, 2.4);
+const legs = (x, hy) => tube(`M${x - 7} ${hy}q-2 12-10 ${-hy - 14}`, 5) + tube(`M${x + 7} ${hy}q10 6 8 ${-hy - 14}`, 5)
+  + shoe(x - 13, 0, true) + shoe(x + 12, 0);
+
+// an arm ending in a round glove; pose 'wave' | 'down' | 'peace' | 'point'
+const glove = (x, y) => `<circle cx="${x}" cy="${y}" r="6.5" fill="#fff" ${ol}/>` + L(`M${x - 2} ${y - 3}v4M${x + 2} ${y - 3}v4`, 1.6);
+const arm = (x, y, dx, dy, pose = 'down') => {
+  const ex = x + dx, ey = y + dy;
+  let hand = glove(ex, ey);
+  if (pose === 'peace') hand = `<path d="M${ex - 3} ${ey - 4}l-3-11M${ex + 2} ${ey - 4}l4-11" stroke="${K}" stroke-width="8.6" stroke-linecap="round"/><path d="M${ex - 3} ${ey - 4}l-3-11M${ex + 2} ${ey - 4}l4-11" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>` + glove(ex, ey);
+  if (pose === 'point') hand = `<path d="M${ex} ${ey}l12-2" stroke="${K}" stroke-width="8.6" stroke-linecap="round"/><path d="M${ex} ${ey}l12-2" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>` + glove(ex, ey);
+  return tube(`M${x} ${y}q${dx * .2} ${dy * .8} ${dx} ${dy}`, 3.6) + hand;
+};
+
+const CHARS = {
+  // Lockjaw: a padlock, keyhole for a mouth
+  lock: ['Lockjaw', '#ff3b57', () => legs(0, -30) + arm(-24, -50, -12, 14) + arm(24, -52, 12, -18, 'peace')
+    + tube('M-13-72v-14a13 13 0 0 1 26 0v14', 7)
+    + A('M-16-76h32q8 0 8 8v32q0 8-8 8h-32q-8 0-8-8v-32q0-8 8-8z')
+    + eyes(0, -58, 'currentColor')
+    + `<path d="M0-46a4.5 4.5 0 0 1 3 8l2 7h-10l2-7a4.5 4.5 0 0 1 3-8z" fill="${K}"/>`],
+  // Trojan Tom: the Trojan horse, on its own two feet
+  horse: ['Trojan Tom', '#f08a1c', () => legs(-2, -32) + arm(-12, -52, -16, 10) + arm(8, -50, 16, 6, 'point')
+    + C('M-2-104l2-14 8 11z') + C('M8-104l6-12 5 13z')
+    + C('M-16-30q-8-34 2-66q5-14 18-13q9 1 12 9l14 18q5 7-2 11l-7 3q-5 2-9-1l-5-4q-4 16 2 43z')
+    + A('M-12-58q-4-24 4-38q4-8 10-7q-10 18-6 44z')
+    + eyes(10, -86) + `<circle cx="27" cy="-73" r="2" fill="${K}"/>` + L('M14-64q6 3 10 0', 2.6)],
+  // Wiggles: a striped worm standing tall
+  worm: ['Wiggles', '#9b6cff', () => legs(2, -30) + arm(-10, -48, -16, 10, 'peace') + arm(12, -50, 14, 12)
+    + tube('M2-32q-12-26 0-50q10-18 0-34', 24)
+    + [-46, -64, -84].map((y, i) => `<path d="M${i === 1 ? -8 : -10} ${y}q11 5 24 -1" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')
+    + eyes(2, -112) + L('M-2-100q5 4 10 0', 2.4)],
+  // Phishy: a fish with a hook in its lip
+  hook: ['Phishy', '#3d9be0', () => legs(0, -40) + arm(-6, -52, -14, 12, 'down')
+    + L('M34-118V-70', 2) + tube('M34-72v6a6 6 0 0 1-12 0v-3', 2.6, '#c9d3d8')
+    + A('M-24-80l-16-12 4 14-4 14 16-10z') + A('M-6-84l6-14 12 11z')
+    + A('M-26-64q10-26 34-22q22 4 24 22q-2 18-24 22q-26 2-34-22z') + A('M0-58q8 8 0 14q-8-6 0-14z')
+    + eyes(14, -70, 'currentColor') + L('M30-58q-4 3-8 1', 2.4)],
+  // Stix: a USB stick
+  usb: ['Stix', '#ffc53d', () => legs(0, -30) + arm(-18, -54, -14, 14) + arm(18, -56, 14, -16, 'peace')
+    + C('M-11-108h22v20h-22z') + `<path d="M-6-102h4v5h-4zM2-102h4v5h-4z" fill="${K}"/>`
+    + C('M-12-90h24q6 0 6 6v50q0 6-6 6h-24q-6 0-6-6v-50q0-6 6-6z')
+    + A('M-18-46h36v12q0 6-6 6h-24q-6 0-6-6z')
+    + eyes(0, -70) + L('M-4-56q4 4 8 0', 2.4)],
+  // Wi-Fido: a router whose antennas are rabbit ears
+  router: ['Wi-Fido', '#5fbf3a', () => legs(0, -30) + arm(-30, -46, -12, 14) + arm(30, -48, 14, -14, 'point')
+    + tube('M-20-62q-5-18-7-38', 6) + tube('M20-62q5-18 7-38', 6)
+    + L('M-6-76q6-5 12 0M-11-83q11-9 22 0', 2.4)
+    + A('M-30-64h60q6 0 6 6v22q0 6-6 6h-60q-6 0-6-6v-22q0-6 6-6z')
+    + eyes(-2, -45, 'currentColor') + `<g fill="${K}"><circle cx="18" cy="-38" r="2"/><circle cx="25" cy="-38" r="2"/></g>`],
+  // Skeleton Key: a key, face on its bow
+  key: ['Skeleton Key', '#d9b27c', () => legs(0, -30) + arm(-6, -50, -16, 12) + arm(6, -52, 16, 10, 'down')
+    + C('M-6-66h12v36h-12z') + A('M6-52h10v8h-10zM6-40h7v8h-7z')
+    + `<circle cy="-90" r="25" fill="${CR}" ${ol}/>` + `<circle cy="-108" r="3.6" fill="#0a0f0c" ${ol}/>`
+    + eyes(0, -88) + L('M-4-75q4 3 8 0', 2.4)],
+  // Botley: a robot with a glowing chest light
+  bot: ['Botley', '#b8c4cc', () => legs(0, -30) + arm(-18, -46, -14, 12, 'peace') + arm(18, -46, 14, 12)
+    + tube('M0-104v-12', 3.6) + `<circle cy="-120" r="6" fill="currentColor" ${ol}/>`
+    + A('M-18-56h36v26h-36z') + `<circle cy="-43" r="5" fill="#fff" ${ol}/>`
+    + C('M-16-106h32q12 0 12 12v28q0 12-12 12h-32q-12 0-12-12v-28q0-12 12-12z')
+    + C('M-33-86h5v12h-5zM28-86h5v12h-5z')
+    + eyes(0, -84) + L('M-8-66h16M-4-69v6M0-69v6M4-69v6', 2)],
+};
+  return CHARS;
+})();
+const STICKER_DEFS=`<defs><pattern id="hk-dots" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.25" cy="2.25" r="1.05" fill="#000" opacity=".28"/></pattern><filter id="hk-stk" x="-25%" y="-25%" width="150%" height="150%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feFlood flood-color="#fbf4e2"/><feComposite in2="d" operator="in" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+// [name, colour, markup] for each token, scaled to fit the -50 -106 100 110 icon box
+export const T=Object.fromEntries(Object.entries(STICKERS).map(([k,[name,colour,draw]])=>
+  [k,[name,colour,`${STICKER_DEFS}<g transform="scale(.74)" filter="url(#hk-stk)">${draw()}</g>`]]));
+
 // ---------- the original objects (padlock, Trojan horse, worm...): the cast on the rest of the site ----------
 // hand drawn in crayon: cream bodies, dark teal pencil outlines and deep moss crayon shading, a black bandit mask with red eyes.
 // drawn upright, standing on (0,0), about 100 units tall; same keys as the player tokens
