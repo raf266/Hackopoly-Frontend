@@ -1,0 +1,202 @@
+.dice-roller {
+  --dice-size: 80px;
+  --dice-color: #b2ec2f;
+  --dice-edge: #28925b;
+  --pip-color: #001c08;
+
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* 3D space the cube sits in. It is also the roll button, so reset the button look */
+.dice-scene {
+  display: block;
+  position: relative;
+  width: var(--dice-size);
+  height: calc(var(--dice-size) + 20px);
+  perspective: 600px;
+  transition: opacity 0.3s, transform 0.15s;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+}
+
+.dice-scene:disabled {
+  opacity: 1; /* a disabled dice still shows the last roll clearly */
+}
+
+/* your turn and you haven't rolled: show it's clickable */
+.dice-scene--ready {
+  cursor: pointer;
+}
+
+.dice-scene--ready:hover {
+  transform: translateY(-3px);
+}
+
+.dice-scene:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.dice-scene--empty {
+  opacity: 0.4;
+}
+
+/* small wobble while waiting for the server */
+.dice-shake {
+  display: block;
+  width: var(--dice-size);
+  height: var(--dice-size);
+  transform-style: preserve-3d;
+}
+
+.dice-shake--on {
+  animation: dice-wobble 0.25s ease-in-out infinite;
+}
+
+/* the cube: its transform is set inline to land on the rolled face */
+.dice-cube {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+
+/* each of the six sides */
+.dice-side {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  padding: 14%;
+  background: var(--dice-color);
+  border: 1px solid var(--dice-edge);
+  border-radius: 18%;
+  box-shadow: inset 0 0 calc(var(--dice-size) * 0.15) rgba(0, 60, 20, 0.35);
+  backface-visibility: hidden;
+}
+
+/* opposite sides add up to 7, like a real dice */
+.dice-side--1 { transform: rotateY(0deg) translateZ(calc(var(--dice-size) / 2)); }
+.dice-side--6 { transform: rotateY(180deg) translateZ(calc(var(--dice-size) / 2)); }
+.dice-side--2 { transform: rotateY(90deg) translateZ(calc(var(--dice-size) / 2)); }
+.dice-side--5 { transform: rotateY(-90deg) translateZ(calc(var(--dice-size) / 2)); }
+.dice-side--3 { transform: rotateX(90deg) translateZ(calc(var(--dice-size) / 2)); }
+.dice-side--4 { transform: rotateX(-90deg) translateZ(calc(var(--dice-size) / 2)); }
+
+.pip {
+  display: block;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #1d4a2a, var(--pip-color) 70%);
+}
+
+.pip--hidden {
+  visibility: hidden;
+}
+
+/* shadow under the dice */
+.dice-shadow {
+  display: block;
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: 0;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.7), transparent 70%);
+}
+
+.dice-shadow--bounce {
+  animation: dice-shadow 0.9s ease-out;
+}
+
+.dice-label {
+  margin: 0;
+  font-family: Oxanium, Figtree, sans-serif;
+  font-weight: 700;
+  color: #e0fac0;
+  min-height: 1.5em; /* keeps the button from jumping when the text changes */
+}
+
+/* End turn, under the dice */
+.dice-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dice-end button {
+  min-height: 44px;
+  padding: 0 22px;
+  font: 700 18px Oxanium, Figtree, sans-serif;
+  color: #02180c;
+  background: #b2ec2f;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 0 24px rgba(43, 251, 142, 0.35);
+  cursor: pointer;
+  transition: filter 0.2s, opacity 0.2s;
+}
+
+.dice-end button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.dice-end button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.dice-end button:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.dice-end__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #8fbfa6;
+}
+
+@keyframes dice-wobble {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-8deg) translateY(-4px); }
+  75% { transform: rotate(8deg) translateY(-4px); }
+}
+
+@keyframes dice-shadow {
+  0% { transform: scale(0.6); opacity: 0.4; }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dice-shake--on,
+  .dice-shadow--bounce {
+    animation: none;
+  }
+
+  .dice-scene--ready:hover {
+    transform: none;
+  }
+
+  .dice-end button {
+    transition: none;
+  }
+}

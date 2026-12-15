@@ -1,0 +1,483 @@
+/* Lobby page as a loud poster: white page, red ticker, giant centred black type,
+   three tilted picture cards with red arrows, and the rooms in a big red panel. */
+.hub {
+  --red: #ff1a1a;
+  --ink: #0a0a12;
+  --paper: #fff;
+  --heavy: Montserrat, "Arial Black", system-ui, sans-serif;
+  --pixel: VT323, "Share Tech Mono", ui-monospace, monospace;
+  min-height: calc(100vh - 62px);
+  padding-bottom: 80px;
+  overflow-x: clip;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 16px/1.4 Figtree, system-ui, sans-serif;
+}
+
+.hub :where(h1, h2, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- red ticker under the navbar ---------- */
+.hub__ticker {
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--paper);
+  background: var(--red);
+  border-top: 6px solid var(--ink);
+  border-bottom: 6px solid var(--ink);
+}
+
+.hub__ticker div {
+  display: inline-block;
+  padding: 8px 0 6px;
+  animation: hub-scroll 45s linear infinite;
+  font: 900 clamp(18px, 2vw, 30px)/1 var(--heavy);
+  text-transform: uppercase;
+}
+
+@keyframes hub-scroll {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- giant centred headline ---------- */
+.hub__hero {
+  padding: clamp(32px, 4vw, 56px) 20px 0;
+  text-align: center;
+  font-family: var(--heavy);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.hub h1.hub__big {
+  display: grid;
+  justify-items: center;
+  margin: 0 0 0.12em;
+  color: var(--ink);
+  font: 900 clamp(56px, 8vw, 120px)/0.95 var(--heavy);
+  letter-spacing: -0.01em;
+  text-shadow: none;
+}
+
+.hub__sub {
+  max-width: 1100px;
+  margin: 0 auto;
+  font-size: clamp(20px, 2.4vw, 34px);
+  line-height: 1.1;
+}
+
+/* ---------- three picture cards ---------- */
+.hub__picks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  max-width: 1240px;
+  margin: clamp(48px, 6vw, 80px) auto 0;
+  padding: 0 24px;
+}
+
+.hub__pick {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  min-height: 0;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hub__pick:hover,
+.hub__pick:hover:enabled {
+  background: none;
+}
+
+.hub__pick:active:enabled {
+  transform: none;
+}
+
+.hub__pick:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 8px;
+}
+
+.hub__art {
+  position: relative;
+  display: block;
+  width: min(100%, 320px);
+  height: 340px;
+  transition: transform 0.2s;
+}
+
+.hub__pick:hover .hub__art {
+  transform: translateY(-8px) rotate(-1deg);
+}
+
+/* the poster-like cards */
+.hub__card {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 66%;
+  height: 84%;
+  overflow: hidden;
+  box-shadow: 0 12px 28px #0000002e;
+}
+
+.hub__card b {
+  position: absolute;
+  font: 900 22px/1 var(--heavy);
+  text-transform: uppercase;
+}
+
+.hub__card--red {
+  left: 0;
+  top: 7%;
+  color: var(--paper);
+  background: var(--red);
+  transform: rotate(-6deg);
+}
+
+.hub__card--red b {
+  top: 22px;
+  left: 16px;
+  font-size: 20px;
+}
+
+.hub__card--white {
+  right: 0;
+  top: 0;
+  background: var(--paper);
+  border: 1px solid #d8d8d8;
+  transform: rotate(4deg);
+}
+
+.hub__card--white b {
+  bottom: 22px;
+  color: var(--red);
+  font-size: 26px;
+}
+
+.hub__card--yellow {
+  right: 2%;
+  top: 0;
+  background: #ffd400;
+  transform: rotate(7deg);
+}
+
+.hub__card--maroon {
+  left: 2%;
+  top: 6%;
+  background: #7a1010;
+  transform: rotate(-4deg);
+}
+
+.hub__card--maroon b {
+  bottom: 22px;
+  padding: 4px 10px;
+  color: var(--paper);
+  background: var(--ink);
+  font-size: 18px;
+}
+
+/* sticker characters from the board */
+.hub__sticker {
+  display: block;
+  width: 88%;
+}
+
+.hub__sticker svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hub__sticker--big {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 92%;
+  transform: translateX(-50%);
+}
+
+/* the black plate across the big sticker */
+.hub__plate {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  padding: 6px 18px 4px;
+  color: var(--paper);
+  background: var(--ink);
+  font: 400 44px/1 var(--pixel);
+  letter-spacing: 0.06em;
+  transform: translateX(-50%) rotate(-3deg);
+  white-space: nowrap;
+}
+
+.hub__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 32px/1 Figtree, system-ui, sans-serif;
+}
+
+.hub__arrow {
+  width: 26px;
+  height: 26px;
+  fill: var(--red);
+  transition: transform 0.2s;
+}
+
+.hub__pick:hover .hub__arrow {
+  transform: translateX(6px);
+}
+
+/* ---------- the rooms: a big red panel ---------- */
+.hub__rooms {
+  max-width: 1240px;
+  margin: 110px auto 0;
+  padding: clamp(24px, 3vw, 44px);
+  color: var(--paper);
+  background: var(--red);
+  border-radius: 28px;
+  scroll-margin-top: 90px;
+}
+
+/* inside the page's side padding on narrow screens */
+@media (max-width: 1290px) {
+  .hub__rooms {
+    margin-left: 24px;
+    margin-right: 24px;
+  }
+}
+
+.hub__rooms-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+  margin-bottom: 24px;
+}
+
+.hub__rooms-head h2 {
+  color: var(--paper);
+  font: 900 clamp(48px, 6vw, 88px)/0.9 var(--heavy);
+  text-transform: uppercase;
+}
+
+.hub__count {
+  padding: 5px 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 999px;
+  font: 900 14px var(--heavy);
+  text-transform: uppercase;
+}
+
+.hub__rooms-head .hub__btn {
+  margin-left: auto;
+}
+
+/* black pill, or white with an ink outline */
+.hub__btn {
+  min-height: 0;
+  height: 46px;
+  padding: 0 24px;
+  color: var(--paper);
+  background: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: none;
+  font: 900 14px var(--heavy);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: transform 0.12s;
+}
+
+.hub__btn:hover:enabled {
+  background: var(--ink);
+  transform: translateY(-2px);
+}
+
+.hub__btn--white,
+.hub__btn--white:hover:enabled {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.hub__btn:active:enabled {
+  transform: translateY(1px);
+}
+
+.hub__btn:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+
+.hub__list {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+
+.hub__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 120px 200px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 18px;
+  transition: transform 0.15s;
+}
+
+.hub__row:hover {
+  transform: translateX(6px);
+}
+
+.hub__name {
+  min-width: 0;
+}
+
+.hub__name b {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 900 22px/1.1 var(--heavy);
+  text-transform: uppercase;
+}
+
+.hub__name small,
+.hub__seats small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.65;
+}
+
+.hub__seats {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  gap: 0 8px;
+  font: 900 15px var(--heavy);
+}
+
+.hub__seats small {
+  grid-column: 1 / -1;
+  font-family: Figtree, system-ui, sans-serif;
+}
+
+.hub__dots {
+  display: flex;
+  gap: 3px;
+}
+
+.hub__dots i {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.hub__dots i.on {
+  background: var(--red);
+}
+
+.hub__code {
+  justify-self: start;
+  padding: 3px 10px;
+  color: var(--paper);
+  background: var(--ink);
+  font: 400 26px/1 var(--pixel);
+  letter-spacing: 0.08em;
+}
+
+.hub__go {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.hub__status {
+  font: 900 12px var(--heavy);
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.6;
+}
+
+.hub__row .hub__btn:focus-visible {
+  outline-color: var(--ink);
+}
+
+.hub__row--finished {
+  opacity: 0.7;
+}
+
+.hub__empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 56px 24px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 18px;
+  text-align: center;
+}
+
+.hub__empty b {
+  font: 900 28px var(--heavy);
+  text-transform: uppercase;
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 900px) {
+  .hub__picks {
+    grid-template-columns: 1fr;
+    gap: 56px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hub__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .hub__code {
+    display: none;
+  }
+
+  .hub__seats {
+    grid-row: 2;
+  }
+
+  .hub__go {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub__ticker div {
+    animation: none;
+  }
+
+  .hub__art,
+  .hub__arrow,
+  .hub__row,
+  .hub__btn {
+    transition: none;
+  }
+}
