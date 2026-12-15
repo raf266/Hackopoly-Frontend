@@ -5,6 +5,7 @@ import DiceRoller from "../../components/game/DiceRoller";
 import PlayerList from "../../components/game/PlayerList";
 import Board from "../../components/game/Board";
 import "./GamePage.css";
+import SprayText from "../../components/spray/SprayText";
 
 // Member 4 replaces the board section with <Board />, Member 2 adds <DiceRoller />
 // and <PlayerList />, Member 3 adds <ChallengeModal />.
@@ -23,13 +24,15 @@ function GameScreen() {
 
   if (error && !room) {
     return (
-      <div>
-        <p className="error">{error}</p>
-        <button onClick={() => navigate("/lobby")}>Back to Lobby</button>
-      </div>
+      <main className="center-card">
+        <section className="panel">
+          <p className="error">{error}</p>
+          <button onClick={() => navigate("/lobby")}>Back to Lobby</button>
+        </section>
+      </main>
     );
   }
-  if (loading || room.status === "waiting") return <p>Loading game...</p>;
+  if (loading || room.status === "waiting") return <p className="page muted">Loading game...</p>;
 
   return (
     <div className="game-page">
@@ -38,10 +41,19 @@ function GameScreen() {
         {error && <p className="error">{error}</p>}
 
         {winners && (
-          <h2>
-            Game over! Winner:{" "}
-            {players.filter((p) => winners.includes(String(p.user._id))).map((p) => p.user.username).join(" & ")}
-          </h2>
+          <section className="pixel-window pixel-window--alert game-page__winner" role="status">
+            <header className="pixel-window__bar">
+              <span>SYSTEM ALERT</span>
+              <span className="pixel-window__x" aria-hidden="true">X</span>
+            </header>
+            <h2>
+              Game over! Winner:{" "}
+              <span className="game-page__winner-name">
+                {players.filter((p) => winners.includes(String(p.user._id))).map((p) => p.user.username).join(" & ")}
+                <SprayText word="OWNED" color="#e8255a" rotate={-6} delay={300} />
+              </span>
+            </h2>
+          </section>
         )}
       </header>
 
@@ -52,18 +64,26 @@ function GameScreen() {
           <Board>{!winners && <DiceRoller />}</Board>
 
           {(challenge || hasMyOpenChallenge) && (
-            <div>
-              <h3>Challenge open</h3>
-              {challenge?.challenge?.title && <p>{challenge.challenge.title}</p>}
-              <button onClick={giveUpChallenge}>Give up</button>
-            </div>
+            <section className="pixel-window pixel-window--alert game-page__challenge" role="status">
+              <header className="pixel-window__bar">
+                <span>SYSTEM ALERT // CHALLENGE</span>
+                <span className="pixel-window__x" aria-hidden="true">X</span>
+              </header>
+              <div className="game-page__challenge-body">
+                <div>
+                  <h3>Challenge open</h3>
+                  {challenge?.challenge?.title && <p>{challenge.challenge.title}</p>}
+                </div>
+                <button className="game-page__giveup" onClick={giveUpChallenge}>Give up</button>
+              </div>
+            </section>
           )}
         </main>
 
         {/* right: the players, next to the board */}
         <aside className="game-page__side">
           <PlayerList />
-          <button onClick={() => navigate("/lobby")}>Back to Lobby</button>
+          <button className="game-page__back" onClick={() => navigate("/lobby")}>Back to Lobby</button>
         </aside>
       </div>
     </div>
