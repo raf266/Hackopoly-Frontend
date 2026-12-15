@@ -1,0 +1,84 @@
+/* <SprayText />: a sprayed graffiti tag. Give .spray-text a height where it's used;
+   the width follows from the word (aspect-ratio is set inline). The bottom ~quarter of the box is room for the drips. */
+.spray-text {
+  display: inline-block;
+  line-height: 0;
+  pointer-events: none;
+  transform: rotate(var(--spray-rotate, -4deg));
+  transform-origin: left center;
+}
+
+.spray-text svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.spray-text__stroke,
+.spray-text__over {
+  fill: none;
+  stroke: var(--spray-color);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.spray-text__stroke {
+  stroke-width: 27;
+}
+
+.spray-text__over {
+  stroke-width: 32;
+}
+
+.spray-text__overspray {
+  opacity: 0.22;
+}
+
+/* the nozzle at the tip of the stroke */
+.spray-text__dot {
+  fill: var(--spray-color);
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+
+/* drips: a thin run that grows down from the stroke, with a blob riding its end */
+.spray-text__drip line {
+  stroke: var(--spray-color);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+}
+
+.spray-text__drip circle {
+  fill: var(--spray-color);
+  transform: scale(0);
+}
+
+.spray-text__drips.is-on line {
+  animation: spray-drip var(--dur) cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+
+.spray-text__drips.is-on circle {
+  animation: spray-blob var(--dur) cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+
+@keyframes spray-drip {
+  to { transform: scaleY(1); }
+}
+
+@keyframes spray-blob {
+  from { transform: translateY(0) scale(0.5); }
+  to { transform: translateY(var(--len)) scale(1); }
+}
+
+/* reduced motion: the finished tag straight away */
+.spray-text--static .spray-text__drip line {
+  transform: none;
+}
+
+.spray-text--static .spray-text__drip circle {
+  transform: translateY(var(--len));
+}

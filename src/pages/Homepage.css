@@ -1,0 +1,743 @@
+/* Homepage: loud flat colour blocks, giant chunky type, thick ink outlines, hard shadows,
+   marquees, comic panels and red spray paint. Deep moss is the loud colour, red is the paint.
+   --moss is for big backgrounds (with minty text); --g is lime, for accents. */
+.loud {
+  --moss: #28925b;
+  --mint: #e0fac0;
+  --g: #b2ec2f;
+  --g-pale: #e0fac0;
+  --ink: #0a0f0c;
+  --paper: #ffffff;
+  --paint: #ff2e4d;
+  --heavy: Montserrat, "Arial Black", system-ui, sans-serif;
+  --line: 5px;
+
+  overflow-x: clip;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 16px/1.4 Figtree, system-ui, sans-serif;
+}
+
+.loud :where(h1, h2, h3, p, ol, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+}
+
+.loud :where(ol, ul) {
+  list-style: none;
+}
+
+/* huge uppercase headlines */
+.loud .shout {
+  font: 900 clamp(44px, 7vw, 108px)/0.92 var(--heavy);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-shadow: none;
+}
+
+.loud .kicker {
+  font: 900 clamp(18px, 2vw, 26px)/1 var(--heavy);
+  text-transform: uppercase;
+}
+
+/* ---------- pill buttons with a hard shadow ---------- */
+.loud .pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--g-pale);
+  color: var(--ink);
+  font: 900 15px var(--heavy);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.loud .pill:hover:not(:disabled) {
+  background: var(--g-pale);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.loud .pill:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.loud .pill:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.loud .pill--white,
+.loud .pill--white:hover:not(:disabled) {
+  background: var(--paper);
+}
+
+.loud .pill--dark,
+.loud .pill--dark:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--g);
+}
+
+/* ---------- marquee ticker between thick ink lines ---------- */
+.tick {
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 8px 0;
+  background: var(--mint);
+  color: var(--moss);
+  border-block: var(--line) solid var(--ink);
+}
+
+.tick div {
+  display: inline-block;
+  animation: loud-scroll 40s linear infinite;
+}
+
+.tick span {
+  font: 900 clamp(15px, 1.5vw, 20px) var(--heavy);
+  text-transform: uppercase;
+}
+
+.tick em {
+  margin: 0 18px;
+  font-style: normal;
+}
+
+@keyframes loud-scroll {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- hero: giant HACK, tokens standing in front ---------- */
+.hero {
+  background: var(--moss);
+  color: var(--mint);
+}
+
+.hero__stage {
+  position: relative;
+  /* at least a screen, and tall enough that the cast stands below the word and the side lines
+     (word + lines take about 28vw, the cast up to 400px) */
+  min-height: max(calc(100vh - 62px - 46px), calc(28vw + min(26vw, 400px) - 30px));
+  padding: 2vw 4vw 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+}
+
+/* the big word, with the HACK tag laid over its first three letters */
+.hero__wordwrap {
+  position: relative;
+  grid-column: 1 / -1;
+}
+
+.hero__wordwrap .spray-text {
+  position: absolute;
+  left: 0;
+  top: 18%;
+  height: 104%;
+}
+
+.hero__word {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.hero__word text {
+  font: 900 200px var(--heavy);
+  fill: var(--mint);
+}
+
+/* the tagline, split: the left half under the start of the word, the right half under the end */
+.hero__left,
+.hero__right {
+  position: relative;
+  z-index: 0;
+  margin-top: 2vw;
+  font: 900 clamp(26px, 3.4vw, 50px)/0.95 var(--heavy);
+  text-transform: uppercase;
+}
+
+.hero__right {
+  text-align: right;
+}
+
+/* the tokens stand on the black band below, overlapping the letters */
+.hero__cast {
+  position: absolute;
+  inset: auto 0 24px;
+  z-index: 1;
+  height: clamp(200px, 26vw, 400px);
+  pointer-events: none;
+}
+
+.hero__tok {
+  position: absolute;
+  bottom: 0;
+  width: clamp(170px, 24vw, 360px);
+  height: 100%;
+  transform: translateX(-50%);
+  filter: drop-shadow(8px 8px 0 #0a0f0c55);
+}
+
+.hero__tok--a { left: 31%; }
+.hero__tok--b { left: 51%; height: 86%; }
+.hero__tok--c { left: 70%; height: 92%; }
+
+.hero__tok svg {
+  animation: loud-bob 3.2s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+.hero__tok--b svg { animation-delay: -1s; }
+.hero__tok--c svg { animation-delay: -2s; }
+
+@keyframes loud-bob {
+  50% { transform: translateY(-10px); }
+}
+
+.hero__down {
+  position: relative;
+  z-index: 2;
+  align-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 40px;
+  color: var(--mint);
+  font: 900 14px/1 var(--heavy);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.hero__down span {
+  font-size: 40px;
+}
+
+.hero__cta {
+  position: relative;
+  z-index: 2;
+  align-self: end;
+  justify-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+/* ---------- giant marquee on black ---------- */
+.mega {
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 3vw 0 2vw;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.mega div {
+  position: relative;
+  z-index: 2; /* the words stay in front of the board below */
+  display: inline-block;
+  animation: loud-scroll 50s linear infinite;
+  font: 900 clamp(64px, 11vw, 170px)/1 var(--heavy);
+  text-transform: uppercase;
+}
+
+/* ---------- story: the board in a window, comic strip, manifesto ---------- */
+/* black, so the board's glow stands out; green edges replace the ink ones */
+.story {
+  padding: 64px 0 72px;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+}
+
+.story__window {
+  position: relative;
+  z-index: 1; /* above the black of the marquee, below its words */
+  width: min(1200px, 100vw);
+  margin: calc(-64px - 9vw) auto 36px; /* slides up so its top edge tucks behind the marquee */
+  pointer-events: none;
+}
+
+.story__window svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.story__window svg text {
+  font-family: Oxanium, sans-serif;
+  font-weight: 700;
+}
+
+.story .shout {
+  padding: 0 4vw;
+}
+
+/* the comic strip as a tilted film reel: white frame, punched sprocket holes,
+   slid left to right by the page's scroll (FilmStrip sets --reel-x) */
+.reel-track {
+  margin: 72px 0 96px;
+}
+
+.reel {
+  --hole: 16px;
+  position: relative;
+  display: flex;
+  width: max-content;
+  padding: 40px 0 40px 16px;
+  background: var(--paper);
+  border-radius: 0 22px 22px 0;
+  transform: translateX(var(--reel-x, -25vw)) rotate(-2deg);
+  will-change: transform;
+}
+
+/* rows of sprocket holes along the top and bottom */
+.reel::before,
+.reel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 76px;
+  height: var(--hole);
+  background: repeating-linear-gradient(90deg, transparent 0 14px, var(--ink) 14px 36px, transparent 36px 50px);
+  border-radius: 3px;
+}
+
+.reel::before { top: 12px; }
+.reel::after { bottom: 12px; }
+
+.strip {
+  display: flex;
+  gap: 16px;
+  text-align: center;
+}
+
+/* the end of the reel: a column of holes and the title, read sideways */
+.reel__end {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+}
+
+.reel__end::after {
+  content: "";
+  position: absolute;
+  top: -28px;
+  bottom: -28px;
+  right: 12px;
+  width: 18px;
+  background: repeating-linear-gradient(180deg, transparent 0 8px, var(--ink) 8px 26px, transparent 26px 34px);
+}
+
+.reel__end span {
+  margin-right: 22px;
+  font: 900 15px var(--heavy);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--ink);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.strip li {
+  position: relative;
+  flex: none;
+  width: clamp(240px, 24vw, 400px);
+  aspect-ratio: 4 / 3.4;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle, #0a0f0c26 1.6px, transparent 1.8px) 0 0 / 12px 12px,
+    var(--c);
+}
+
+.strip__tok {
+  width: 78%;
+  height: 76%;
+  margin-bottom: -4px;
+}
+
+.strip__say {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  font: 800 clamp(11px, 1.05vw, 14px)/1.2 var(--heavy);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.strip__say::after {
+  content: "";
+  position: absolute;
+  left: 32px;
+  bottom: -12px;
+  width: 16px;
+  height: 16px;
+  background: var(--paper);
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+/* ---------- white block: headline and buttons ---------- */
+.era {
+  padding: 80px 4vw;
+  background: var(--paper);
+  text-align: center;
+  scroll-margin-top: 62px;
+}
+
+.era__cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 28px 0 0;
+}
+
+/* a word with red spray paint over it */
+.sprayed {
+  position: relative;
+  display: inline-block;
+}
+
+/* the tag, centred over the word (its box has room for drips at the bottom, so it sits a bit low) */
+.sprayed__tag {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  line-height: 0;
+  transform: translate(-50%, -26%);
+}
+
+.sprayed__tag .spray-text {
+  height: 1.15em;
+}
+
+/* ---------- the board: title deeds on black ---------- */
+.board-list {
+  padding: 80px 4vw 88px;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+}
+
+.board-list .kicker {
+  color: var(--g);
+}
+
+.board-list .shout {
+  font-size: clamp(72px, 14vw, 210px);
+}
+
+.board-list .sprayed__tag .spray-text {
+  height: 0.95em;
+}
+
+.board-list__sub {
+  margin-top: 28px;
+  font: 800 clamp(16px, 1.8vw, 22px) var(--heavy);
+  text-transform: uppercase;
+  color: var(--g-pale);
+}
+
+.deeds {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 1200px;
+  margin: 48px auto 48px;
+  text-align: left;
+}
+
+.deeds li {
+  background: var(--paper);
+  color: var(--ink);
+  border: 4px solid var(--paper);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 7px 7px 0 var(--g);
+  transform: rotate(-1.2deg);
+  transition: transform 0.15s;
+}
+
+.deeds li:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.deeds li:hover {
+  transform: translateY(-6px) rotate(0);
+}
+
+.deeds header {
+  display: grid;
+  gap: 2px;
+  min-height: 82px;
+  padding: 10px 12px;
+  background: var(--band);
+  color: var(--paper);
+}
+
+.deeds header span {
+  font: 900 12px var(--heavy);
+  opacity: 0.85;
+}
+
+.deeds header b {
+  font: 900 17px/1.05 var(--heavy);
+  text-transform: uppercase;
+}
+
+.deeds dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 8px;
+  padding: 10px 12px 12px;
+  font-size: 13px;
+}
+
+.deeds dt {
+  font-weight: 600;
+}
+
+.deeds dd {
+  text-align: right;
+  font-weight: 800;
+}
+
+.deeds__boss {
+  border-color: var(--paint) !important;
+  box-shadow: 7px 7px 0 var(--paint) !important;
+}
+
+.deeds__boss header {
+  color: var(--g);
+}
+
+/* ---------- headquarters: red block ---------- */
+.hq {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 48px;
+  align-items: center;
+  padding: 80px 4vw;
+  background: var(--paint);
+  color: var(--ink);
+}
+
+.hq__say {
+  margin: 18px 0 26px;
+  max-width: 460px;
+  font: 800 18px/1.35 var(--heavy);
+  text-transform: uppercase;
+}
+
+/* the old TV terminal, as a comic panel */
+.hq__term {
+  overflow: hidden;
+  background: #020a05;
+  border: var(--line) solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 12px 12px 0 var(--ink);
+}
+
+.hq__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--g);
+  border-bottom: 4px solid var(--ink);
+}
+
+.hq__bar i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.hq__bar span {
+  margin-left: auto;
+  font: 900 12px var(--heavy);
+  text-transform: uppercase;
+}
+
+.hq__term pre {
+  min-height: 260px;
+  margin: 0;
+  padding: 16px 18px;
+  font: 22px/1.16 VT323, monospace;
+  color: #b2ec2f;
+  white-space: pre-wrap;
+}
+
+.hq__term pre b {
+  font-weight: 400;
+  color: #ff6378;
+}
+
+.hq__cur {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.8em;
+  background: currentColor;
+  vertical-align: -0.06em;
+  animation: loud-blink 1s steps(2) infinite;
+}
+
+@keyframes loud-blink {
+  50% { opacity: 0; }
+}
+
+/* ---------- footer ---------- */
+.foot {
+  background: var(--ink);
+  color: var(--mint);
+}
+
+.foot__word {
+  display: block;
+  width: calc(100% - 8vw);
+  height: auto;
+  margin: 40px 4vw 16px;
+}
+
+.foot__word text {
+  font: 900 160px var(--heavy);
+  fill: var(--mint);
+}
+
+.foot p {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 4vw 32px;
+  font: 800 13px var(--heavy);
+  text-transform: uppercase;
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1000px) {
+  .deeds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hq {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero__stage {
+    min-height: 560px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero__right {
+    text-align: left;
+    margin-top: 4px;
+  }
+
+  .hero__cast {
+    height: 190px;
+  }
+
+  .hero__tok {
+    width: 150px;
+  }
+
+  .hero__down {
+    display: none;
+  }
+
+  .hero__cta {
+    justify-self: start;
+    justify-content: flex-start;
+    align-self: start;
+    margin: 20px 0 230px; /* leave the bottom for the tokens */
+  }
+
+  .deeds {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick div,
+  .mega div,
+  .hero__tok svg,
+  .hq__cur {
+    animation: none;
+  }
+
+  .loud .pill,
+  .deeds li {
+    transition: none;
+  }
+}
+
+/* the board in the story window moves a little: tokens bob, cash and cards drift, the dice hop */
+.story__window .hk-mv,
+.story__window .hk-bob {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hk-float 4.2s ease-in-out calc(var(--i) * -0.7s) infinite;
+}
+.story__window .hk-mv--flutter { animation-name: hk-flutter; animation-duration: 3.4s; transform-origin: 50% 50%; }
+.story__window .hk-mv--hop { animation: hk-hop 2.6s cubic-bezier(.3, 0, .4, 1) calc(var(--i) * -1.1s) infinite; transform-origin: 50% 50%; }
+.story__window .hk-bob { animation-name: hk-bob; animation-duration: 2.8s; }
+
+@keyframes hk-float { 50% { transform: translateY(-8px); } }
+@keyframes hk-flutter {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  35% { transform: translateY(-7px) rotate(-3deg); }
+  70% { transform: translateY(-3px) rotate(2deg); }
+}
+@keyframes hk-hop {
+  0%, 55%, 100% { transform: translateY(0) rotate(0); }
+  70% { transform: translateY(-26px) rotate(-14deg); }
+  85% { transform: translateY(0) rotate(8deg); }
+  92% { transform: translateY(-5px) rotate(-3deg); }
+}
+@keyframes hk-bob {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  45% { transform: translateY(-9px) scale(.97, 1.03); }
+  80% { transform: translateY(0) scale(1.04, .96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story__window .hk-mv,
+  .story__window .hk-bob { animation: none; }
+}
