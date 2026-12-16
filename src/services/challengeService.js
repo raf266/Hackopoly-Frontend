@@ -1,31 +1,17 @@
 
-import axios from 'axios';
+import api from './api';
 
-const BASE_URL = `${import.meta.env.VITE_API_URL}/challenges`;
-
-
-// Authentication headers
-const getHeaders = () => {
-    return {
-        Authorization: `Bearer ${localStorage.getItem('token')}`
-    };
-};
-
+const BASE_URL = '/challenges';
 
 // Get all challenges
 const getAllChallenges = async () => {
-    const response = await axios.get(BASE_URL, {
-        headers: getHeaders()
-    });
-
+    const response = await api.get(BASE_URL);
     return response.data;
 };
 
-
 // Get a random challenge
 const getRandomChallenge = async (category, difficulty) => {
-    const response = await axios.get(`${BASE_URL}/random`, {
-        headers: getHeaders(),
+    const response = await api.get(`${BASE_URL}/random`, {
         params: {
             category,
             difficulty
@@ -35,35 +21,24 @@ const getRandomChallenge = async (category, difficulty) => {
     return response.data;
 };
 
-
 // Get a specific challenge
 const getChallengeById = async (challengeId) => {
-    const response = await axios.get(
-        `${BASE_URL}/${challengeId}`,
-        {
-            headers: getHeaders()
-        }
+    const response = await api.get(
+        `${BASE_URL}/${challengeId}`
     );
 
     return response.data;
 };
-
 
 // Submit a flag
 const submitFlag = async (challengeId, flag) => {
-    const response = await axios.post(
+    const response = await api.post(
         `${BASE_URL}/${challengeId}/submit`,
-        {
-            flag
-        },
-        {
-            headers: getHeaders()
-        }
+        { flag }
     );
 
     return response.data;
 };
-
 
 export {
     getAllChallenges,
