@@ -1,0 +1,197 @@
+import { useState, useEffect } from 'react';
+import { submitFlag } from '../services/challengeService';
+
+
+const ChallengeModal = ({
+    challenge,
+    onClose,
+    onSuccess,
+    timeLimit = 120
+}) => {
+
+    const [flag, setFlag] = useState('');
+    const [timeLeft, setTimeLeft] = useState(timeLimit);
+    const [message, setMessage] = useState('');
+    const [correct, setCorrect] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        setFlag('');
+        setMessage('');
+        setCorrect(false);
+        setTimeLeft(timeLimit);
+    }, [challenge?._id, timeLimit]);
+
+    useEffect(() => {
+        if (!challenge || correct || timeLeft <= 0) {
+            return;
+        }
+
+        const timer = setTimeout(() => {
+            setTimeLeft(previous => previous - 1);
+        }, 1000);
+
+        return () => clearTimeout(timer);
+
+    }, [challenge, timeLeft, correct]);
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+
+        if (!flag.trim() || timeLeft <= 0 || correct || loading) {
+            return;
+        }
+
+        try {
+            setLoading(true);
+            setMessage('');
+
+            const result = await submitFlag(
+                challenge._id,
+                flag
+            );
+
+            setCorrect(result.correct);
+            setMessage(result.message);
+
+            if (result.correct && onSuccess) {
+                onSuccess(challenge);
+            }
+
+        } catch (error) {
+            setMessage(
+                error.response?.data?.message ||
+                'Failed to submit flag.'
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const formatTime = (seconds) => {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+
+        return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+    };
+
+    if (!challenge) {
+        return null;
+    }
+
+    return (
+        <div className="challenge-overlay">
+            <div className="challenge-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="challenge-title"
+            >
+
+                <div className="challenge-header">
+                    <span>HACKOPOLY / CTF CHALLENGE</span>
+
+                    <button
+                        className="challenge-close"
+                        onClick={onClose}
+                        aria-label="Close challenge"
+                    >
+                        ×
+                    </button>
+                </div>
+
+                <div className="challenge-information">
+                    <span className="challenge-category">
+                        {challenge.category}
+                    </span>
+
+                    <span className={`challenge-timer ${
+                        timeLeft <= 30 ? 'timer-danger' : ''
+                    }`}>
+                        {formatTime(timeLeft)}
+                    </span>
+                </div>
+
+                <h2 id="challenge-title">{challenge.title}</h2>
+
+                <p className="challenge-difficulty">
+                    Difficulty: {challenge.difficulty}/5
+                </p>
+
+                <div className="challenge-description">
+                    {challenge.description}
+                </div>
+
+                {challenge.files?.length > 0 && (
+                    <div className="challenge-files">
+
+                        <h3>Evidence Files</h3>
+
+                        {challenge.files.map((file, index) => (
+                            <a
+                                key={index}
+                                href={file}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Open Evidence File {index + 1}
+                            </a>
+                        ))}
+
+                    </div>
+                )}
+
+                <form onSubmit={handleSubmit}>
+
+                    <label htmlFor="flag">
+                        Enter your flag
+                    </label>
+
+                    <input
+                        id="flag"
+                        type="text"
+                        placeholder="FLAG{your_answer}"
+                        value={flag}
+                        onChange={(event) =>
+                            setFlag(event.target.value)
+                        }
+                        disabled={
+                            correct || timeLeft <= 0 || loading
+                        }
+                        autoComplete="off"
+                    />
+
+                    <button
+                        type="submit"
+                        className="challenge-submit"
+                        disabled={
+                            !flag.trim() ||
+                            correct ||
+                            timeLeft <= 0 ||
+                            loading
+                        }
+                    >
+                        {loading ? 'Validating...' : 'Submit Flag'}
+                    </button>
+
+                </form>
+
+                {message && (
+                    <p className={`challenge-result ${
+                        correct ? 'correct' : 'incorrect'
+                    }`} role="status">
+                        {message}
+                    </p>
+                )}
+
+                {timeLeft <= 0 && !correct && (
+                    <p className="challenge-result incorrect">
+                        Time is up! Challenge failed.
+                    </p>
+                )}
+
+            </div>
+        </div>
+    );
+};
+
+export default ChallengeModal;
