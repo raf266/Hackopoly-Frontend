@@ -69,37 +69,39 @@ useEffect(() => {
 }, [challenge, deadline, correct]);
 
     const handleSubmit = async (event) => {
-        event.preventDefault();
-
-        if (!flag.trim() || timeLeft <= 0 || correct || loading) {
-            return;
-        }
-
-        try {
-            setLoading(true);
-            setMessage('');
-
-            const result = await submitFlag(
-                challenge._id,
-                flag
-            );
-
-            setCorrect(result.correct);
-            setMessage(result.message);
-
-            if (result.correct && onSuccess) {
-                onSuccess(challenge);
-            }
-
-        } catch (error) {
+    event.preventDefault();
+    if (!flag.trim() || timeLeft <= 0 || correct || loading) {
+        return;
+    }
+    try {
+        setLoading(true);
+        setMessage('');
+        const result = multiplayer
+            ? await onSubmitFlag(flag)
+            : await submitFlag(challenge._id, flag);
+        if (!result || result.ok === false) {
             setMessage(
-                error.response?.data?.message ||
+                result?.error ||
+                result?.message ||
                 'Failed to submit flag.'
             );
-        } finally {
-            setLoading(false);
+            return;
         }
-    };
+        setCorrect(result.correct === true);
+        setMessage(result.message);
+        if (result.correct && onSuccess) {
+            onSuccess(challenge);
+        }
+    } catch (error) {
+        setMessage(
+            error.response?.data?.message ||
+            error.message ||
+            'Failed to submit flag.'
+        );
+    } finally {
+        setLoading(false);
+    }
+};
 
     const formatTime = (seconds) => {
         const minutes = Math.floor(seconds / 60);
@@ -179,12 +181,12 @@ useEffect(() => {
                         Enter your flag
                     </label>
 
-                    <input
+                    <input style={{ color: '#ffffff', caretColor: '#ffffff' }}
                         id="flag"
                         type="text"
                         placeholder="FLAG{your_answer}"
                         value={flag}
-                        onChange={(event) =>
+                        onChange={(event) => 
                             setFlag(event.target.value)
                         }
                         disabled={
