@@ -6,6 +6,10 @@ import Homepage from "./pages/Homepage";
 import SignInPage from "./pages/SigninPage";
 import Dashboard from "./pages/Dashboard";
 import { logout } from "./services/authService";
+import Profile from "./pages/Profile"
+import Leaderboard  from "./pages/Leaderboard"
+import MatchHistory from "./pages/MatchHistory"
+
 
 function App() {
   function  getUserFromToken (){
@@ -35,6 +39,21 @@ function App() {
           path="/dashboard"
           element={user ? <Dashboard user={user} /> : <Navigate to="/sign-in" />}
         />
+          <Route
+           path="/leaderboard"
+          element={user ? <Leaderboard /> : <Navigate to="/sign-in" /> }/>
+    <Route
+        path="/profile/:id"
+        element={
+          user ? <Profile /> : <Navigate to="/sign-in" />
+        }
+      />
+<Route
+  path="/match-history"
+  element={
+    user ? <MatchHistory user={user} /> : <Navigate to="/sign-in" />
+  }
+/>
       </Routes>
     </div>
   );
