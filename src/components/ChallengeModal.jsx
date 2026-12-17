@@ -6,6 +6,9 @@ const ChallengeModal = ({
     challenge,
     onClose,
     onSuccess,
+    onSubmitFlag,
+    expiresAt,
+    multiplayer = false,
     timeLimit = 120
 }) => {
 
@@ -14,26 +17,56 @@ const ChallengeModal = ({
     const [message, setMessage] = useState('');
     const [correct, setCorrect] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [deadline, setDeadline] = useState(null);
 
     useEffect(() => {
-        setFlag('');
-        setMessage('');
-        setCorrect(false);
-        setTimeLeft(timeLimit);
-    }, [challenge?._id, timeLimit]);
+    setFlag('');
+    setMessage('');
+    setCorrect(false);
 
-    useEffect(() => {
-        if (!challenge || correct || timeLeft <= 0) {
-            return;
-        }
+    const endTime = expiresAt
+        ? new Date(expiresAt).getTime()
+        : multiplayer
+            ? 0
+            : Date.now() + timeLimit * 1000;
 
-        const timer = setTimeout(() => {
-            setTimeLeft(previous => previous - 1);
-        }, 1000);
+    const validDeadline = Number.isFinite(endTime)
+        ? endTime
+        : 0;
 
-        return () => clearTimeout(timer);
+    setDeadline(validDeadline);
 
-    }, [challenge, timeLeft, correct]);
+    setTimeLeft(
+        Math.max(
+            0,
+            Math.ceil((validDeadline - Date.now()) / 1000)
+        )
+    );
+
+}, [challenge?._id, expiresAt, timeLimit, multiplayer]);
+
+
+useEffect(() => {
+    if (!challenge || !deadline || correct) {
+        return;
+    }
+
+    const updateTimer = () => {
+        const remaining = Math.max(
+            0,
+            Math.ceil((deadline - Date.now()) / 1000)
+        );
+
+        setTimeLeft(remaining);
+    };
+
+    updateTimer();
+
+    const timer = setInterval(updateTimer, 1000);
+
+    return () => clearInterval(timer);
+
+}, [challenge, deadline, correct]);
 
     const handleSubmit = async (event) => {
         event.preventDefault();

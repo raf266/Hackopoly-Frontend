@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
 import { GameProvider, useGame } from "../../context/GameContext";
@@ -6,7 +7,7 @@ import PlayerList from "../../components/game/PlayerList";
 import Board from "../../components/game/Board";
 import "./GamePage.css";
 import SprayText from "../../components/spray/SprayText";
-
+import ChallengeModal from "../../components/ChallengeModal";
 // Member 4 replaces the board section with <Board />, Member 2 adds <DiceRoller />
 // and <PlayerList />, Member 3 adds <ChallengeModal />.
 
@@ -15,7 +16,7 @@ function GameScreen() {
   const {
     room, loading, error, players,
     challenge, hasMyOpenChallenge, winners,
-    giveUpChallenge,
+    giveUpChallenge, submitFlag,
   } = useGame();
 
   useEffect(() => {
@@ -64,18 +65,33 @@ function GameScreen() {
           <Board>{!winners && <DiceRoller />}</Board>
 
           {(challenge || hasMyOpenChallenge) && (
-            <section className="pixel-window pixel-window--alert game-page__challenge" role="status">
-              <header className="pixel-window__bar">
-                <span>SYSTEM ALERT // CHALLENGE</span>
-                <span className="pixel-window__x" aria-hidden="true">X</span>
-              </header>
-              <div className="game-page__challenge-body">
-                <div>
-                  <h3>Challenge open</h3>
-                  {challenge?.challenge?.title && <p>{challenge.challenge.title}</p>}
-                </div>
-                <button className="game-page__giveup" onClick={giveUpChallenge}>Give up</button>
-              </div>
+            <section className="pixel-window pixel-window--alert game-page__challenge">
+              {challenge?.challenge ? (
+                <ChallengeModal
+                  key={`${challenge.challenge._id}-${challenge.expiresAt}`}
+                  challenge={challenge.challenge}
+                  expiresAt={challenge.expiresAt}
+                  multiplayer={true}
+                  onSubmitFlag={submitFlag}
+                  onClose={() => giveUpChallenge()}
+                />
+              ) : (
+                <>
+                  <header className="pixel-window__bar">
+                    <span>SYSTEM ALERT // CHALLENGE</span>
+                    <span className="pixel-window__x" aria-hidden="true">X</span>
+                  </header>
+                  <div className="game-page__challenge-body">
+                    <p>Challenge details unavailable.</p>
+                    <button
+                      className="game-page__giveup"
+                      onClick={giveUpChallenge}
+                    >
+                      Give up
+                    </button>
+                  </div>
+                </>
+              )}
             </section>
           )}
         </main>
