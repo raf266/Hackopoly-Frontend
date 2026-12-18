@@ -1,7 +1,9 @@
 // src/components/SignInForm/SignInForm.jsx
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+import TokenIcon from '../components/hackopoly/TokenIcon';
+import './Auth.css';
 
 import { signIn } from '../services/authService';
 
@@ -31,12 +33,21 @@ const SignInForm = ({ setUser }) => {
   };
 
   return (
-    <main>
-      <h1>Sign In</h1>
-      <p className='error'>{error}</p>
-      <form autoComplete='off' onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor='email'>Username:</label>
+    <main className='auth'>
+      <section className='auth__hero'>
+        <p className='auth__kicker'>Welcome back</p>
+        <h1>Sign in</h1>
+        <p className='auth__line'>Take a seat at the table.</p>
+        <div className='auth__cast' aria-hidden='true'>
+          <TokenIcon token='lock' object className='auth__tok' />
+          <TokenIcon token='horse' object className='auth__tok' />
+          <TokenIcon token='worm' object className='auth__tok' />
+        </div>
+      </section>
+
+      <section className='auth__card'>
+        <form className='auth__form' autoComplete='off' onSubmit={handleSubmit}>
+          <label htmlFor='username'>Username</label>
           <input
             type='text'
             autoComplete='off'
@@ -46,9 +57,7 @@ const SignInForm = ({ setUser }) => {
             onChange={handleChange}
             required
           />
-        </div>
-        <div>
-          <label htmlFor='password'>Password:</label>
+          <label htmlFor='password'>Password</label>
           <input
             type='password'
             autoComplete='off'
@@ -58,12 +67,14 @@ const SignInForm = ({ setUser }) => {
             onChange={handleChange}
             required
           />
-        </div>
-        <div>
-          <button>Sign In</button>
-          <button type='button' onClick={() => navigate('/')}>Cancel</button>
-        </div>
-      </form>
+          <p className='auth__error' role='alert'>{error}</p>
+          <div className='auth__buttons'>
+            <button className='auth__pill auth__pill--dark'>Sign in</button>
+            <button className='auth__pill' type='button' onClick={() => navigate('/')}>Cancel</button>
+          </div>
+        </form>
+        <p className='auth__switch'>New here? <Link to='/sign-up'>Create an account</Link></p>
+      </section>
     </main>
   );
 };

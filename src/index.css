@@ -1,7 +1,421 @@
-.error{
-    color: red
+/* ---------- Hackopoly theme: black room, neon green terminal ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #020604;
+  --panel: #050d09;
+  --raise: #0a1a12;
+  --raise-hover: #143322;
+  --line: #17442d;
+  --edge: #2a7a50;
+  --ink: #e2fff0;
+  --soft: #8fbfa6;
+  --neon: #b2ec2f;
+  --neon-hover: #c8f27a;
+  --on-neon: #02180c;
+  --red: #ff3b57;
+  --red-soft: #ff8194;
+  --gold: #ffc53d;
+  --display: Oxanium, Figtree, sans-serif;
+  --mono: "Share Tech Mono", ui-monospace, monospace;
 }
 
-nav a{
-    margin-right: 10px
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 Figtree, system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+h1 {
+  font-size: clamp(32px, 3.4vw, 48px);
+  color: var(--neon);
+  text-shadow: 0 0 22px #b2ec2f80;
+}
+
+h2 {
+  font-size: 22px;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--neon);
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* ---------- buttons: neon by default, .btn-quiet for secondary ---------- */
+/* :where keeps these at zero specificity so component styles win */
+:where(button, .btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--neon);
+  color: var(--on-neon);
+  font: 700 16px var(--display);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 0 20px #b2ec2f40;
+  transition: background 0.15s, transform 0.1s;
+}
+
+:where(button, .btn):hover:enabled,
+:where(a.btn):hover {
+  background: var(--neon-hover);
+}
+
+:where(button, .btn):active:enabled {
+  transform: translateY(2px);
+}
+
+:where(button):disabled {
+  cursor: not-allowed;
+  background: var(--raise);
+  color: var(--soft);
+  box-shadow: none;
+}
+
+:where(.btn-quiet) {
+  background: #10301f;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+:where(.btn-quiet):hover:enabled,
+:where(a.btn-quiet):hover {
+  background: #184a2f;
+}
+
+:where(.btn-big) {
+  min-height: 56px;
+  font-size: 20px;
+}
+
+/* ---------- form fields ---------- */
+label {
+  font-weight: 700;
+}
+
+:where(input, textarea, select) {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--raise);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+}
+
+:where(input, textarea, select):focus {
+  outline: none;
+  border-color: var(--neon);
+  box-shadow: 0 0 0 3px #b2ec2f33;
+}
+
+textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+/* room codes look like the code on the deed */
+.code-input {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.code-input::placeholder {
+  color: #6f9a84;
+}
+
+.error {
+  color: var(--red-soft);
+  font-weight: 700;
+}
+
+.error:empty {
+  display: none;
+}
+
+.muted {
+  color: var(--soft);
+}
+
+/* ---------- top bar ---------- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 clamp(16px, 2.5vw, 36px);
+  background: #050d09e6;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+
+.nav__brand {
+  font: 700 24px var(--display);
+  color: var(--neon);
+  text-decoration: none;
+  text-shadow: 0 0 16px #b2ec2f80;
+}
+
+.nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* the badge next to the name */
+.nav__logo {
+  display: block;
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+
+.nav__logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.nav__links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav__links a {
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav__links a:hover,
+.nav__links a.active {
+  color: var(--ink);
+  background: var(--raise);
+}
+
+.nav__links button {
+  min-height: 38px;
+  margin-left: 6px;
+}
+
+/* ---------- generic page shells ---------- */
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 2.5vw, 36px) 48px;
+}
+
+.page__head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.page__head p {
+  margin-top: 6px;
+  color: var(--soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+/* single card in the middle of the screen: sign in, sign up, create room */
+.center-card {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 62px);
+  padding: 32px 16px;
+  background: radial-gradient(ellipse at 50% 30%, #0c3a20, var(--bg) 65%);
+}
+
+.center-card .panel {
+  width: min(460px, 100%);
+  display: grid;
+  gap: 20px;
+  box-shadow: 0 0 60px #b2ec2f1a;
+}
+
+.center-card h1 {
+  font-size: 36px;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.form .actions > :first-child {
+  flex: 1;
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+/* ---------- reactjs-popup: red-edged dialog like the countdown ---------- */
+body .popup-overlay {
+  background: #020604d9;
+}
+
+body .popup-content {
+  width: min(420px, calc(100vw - 32px));
+  padding: 28px;
+  border: 2px solid var(--neon);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 0 70px #b2ec2f40;
+}
+
+body .popup-arrow {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, .btn) {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* hidden on screen, still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* homepage top bar: loud green with ink, like the page below */
+.nav--loud {
+  background: #28925b;
+  border-bottom: 5px solid #0a0f0c;
+  backdrop-filter: none;
+}
+
+.nav--loud .nav__brand {
+  font: 900 24px Montserrat, var(--display);
+  text-transform: uppercase;
+  color: #e0fac0;
+  text-shadow: none;
+}
+
+.nav--loud .nav__links a {
+  font: 900 14px Montserrat, var(--display);
+  text-transform: uppercase;
+  color: #e0fac0;
+}
+
+.nav--loud .nav__links a.active {
+  background: #0a0f0c;
+  color: #e0fac0;
+}
+
+.nav--loud .nav__links a:hover {
+  background: #0a0f0c;
+  color: #e0fac0;
+}
+
+.nav--loud .nav__links button {
+  border: 3px solid #0a0f0c;
+  border-radius: 999px;
+  background: #fff;
+  color: #0a0f0c;
+  font: 900 14px Montserrat, var(--display);
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 #0a0f0c;
+}
+
+/* ---------- the Dashboard stays unstyled, like the start of the project ---------- */
+body:has(.plain-page) {
+  background: #fff;
+}
+
+.plain-page {
+  color: #000;
+  font-family: "Times New Roman", serif;
+  font-size: 16px;
+  line-height: normal;
+}
+
+.plain-page h1 {
+  all: revert;
 }

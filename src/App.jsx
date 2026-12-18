@@ -10,6 +10,11 @@ import Profile from "./pages/Profile"
 import Leaderboard  from "./pages/Leaderboard"
 import MatchHistory from "./pages/MatchHistory"
 
+import { connectSocket, disconnectSocket } from "./socket/socket";
+import Lobby from "./pages/rooms/Lobby";
+import RoomDetails from "./pages/rooms/RoomDetails";
+import GamePage from "./pages/game/GamePage";
+import ChallengeArena from "./pages/ChallengeArena";
 
 function App() {
   function  getUserFromToken (){
@@ -23,6 +28,11 @@ function App() {
 
   const [user, setUser] = useState(getUserFromToken());
 
+  useEffect(() => {
+    if (user) connectSocket();
+    else disconnectSocket();
+  }, [user]);
+
   function handleLogout() {
     logout();
     setUser(null);
@@ -32,12 +42,12 @@ function App() {
     <div>
       <Navbar user={user} handleLogout={handleLogout} />
       <Routes>
-        <Route path="/" element={<Homepage />} />
+        <Route path="/" element={<Homepage user={user} />} />
         <Route path="/sign-up" element={<SignupPage />} />
         <Route path="/sign-in" element={<SignInPage setUser={setUser} />} />
         <Route
           path="/dashboard"
-          element={user ? <Dashboard user={user} /> : <Navigate to="/sign-in" />}
+          element={user ? <div className="plain-page"><Dashboard user={user} /></div> : <Navigate to="/sign-in" />}
         />
           <Route
            path="/leaderboard"
@@ -54,6 +64,11 @@ function App() {
     user ? <MatchHistory user={user} /> : <Navigate to="/sign-in" />
   }
 />
+        <Route path="/lobby" element={user ? <Lobby user={user} /> : <Navigate to="/sign-in" />} />
+        <Route path="/create-room" element={user ? <Lobby user={user} startCreating /> : <Navigate to="/sign-in" />} />
+        <Route path="/room/:code" element={user ? <RoomDetails user={user} /> : <Navigate to="/sign-in" />} />
+        <Route path="/game/:code" element={user ? <GamePage user={user} /> : <Navigate to="/sign-in" />} />
+        <Route path="/challenges" element={user ? <ChallengeArena />  : <Navigate to="/sign-in" />}/>
       </Routes>
     </div>
   );

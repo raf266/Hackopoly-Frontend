@@ -1,0 +1,117 @@
+/* <ScrollType />: story text written out by the scroll position.
+   The section's height (inline) sets how much scrolling it takes; the text sticks while you scroll. */
+.scroll-type {
+  position: relative;
+  color: var(--st-color);
+  background: var(--st-bg);
+}
+
+.scroll-type__sticky {
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 11vh 5vw 0;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.scroll-type__text {
+  max-width: 900px;
+  margin: 0;
+  /* capped by the screen height too, so the whole story fits on short screens */
+  font: 900 min(clamp(22px, 3.2vw, 44px), 4.6vh)/1.05 Montserrat, "Arial Black", system-ui, sans-serif;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--st-color);
+  text-shadow: none;
+}
+
+.scroll-type__para {
+  display: block;
+}
+
+.scroll-type__para + .scroll-type__para {
+  margin-top: 1.05em; /* an empty line between paragraphs */
+}
+
+/* words stay whole; letters grow in from a flat dash as --t goes 0 -> 1 */
+.scroll-type .w {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.scroll-type .ch {
+  --t: 0;
+  display: inline-block;
+  opacity: clamp(0, calc(var(--t) * 1000), 1); /* 0 until reached, then 1 */
+  transform:
+    translateY(calc((1 - var(--t)) * 30%))
+    scale(calc(0.35 + 0.65 * var(--t)), calc(0.15 + 0.85 * var(--t)));
+}
+
+/* the scroll hint: a wobbling flag, gone near the end */
+.scroll-type__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  translate: -50% 0;
+  font: 900 12px Montserrat, "Arial Black", sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: opacity 0.3s;
+}
+
+.scroll-type__hint svg {
+  width: 38px;
+  height: 46px;
+  transform-origin: 50% 100%;
+  animation: st-wobble 1.2s ease-in-out infinite;
+}
+
+.scroll-type__hint.is-done {
+  opacity: 0;
+}
+
+@keyframes st-wobble {
+  0%, 100% { rotate: -8deg; }
+  50% { rotate: 8deg; }
+}
+
+/* flow: no pinning, the text sits in the page and is written as it scrolls through the screen */
+.scroll-type--flow .scroll-type__sticky {
+  position: static;
+  height: auto;
+  padding: 8vh 5vw;
+}
+
+.scroll-type--flow .scroll-type__text {
+  font-size: clamp(22px, 3.2vw, 44px);
+}
+
+.scroll-type--flow .scroll-type__hint {
+  display: none;
+}
+
+/* reduced motion: everything written, normal height, no hint */
+.scroll-type--static {
+  height: auto !important;
+}
+
+.scroll-type--static .scroll-type__sticky {
+  position: static;
+  height: auto;
+  padding: 12vh 5vw;
+}
+
+.scroll-type--static .ch {
+  --t: 1;
+}
+
+.scroll-type--static .scroll-type__hint {
+  display: none;
+}

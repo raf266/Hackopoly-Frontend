@@ -1,0 +1,155 @@
+/* game page in the homepage's loud style: neon green, giant black type, ink outlines, hard shadows */
+.game-page {
+  --moss: #28925b;
+  --mint: #e0fac0;
+  --g: #b2ec2f;
+  --g-pale: #e0fac0;
+  --ink: #0a0f0c;
+  --heavy: Montserrat, "Arial Black", system-ui, sans-serif;
+
+  min-height: calc(100vh - 62px);
+  padding: 0 max(16px, calc((100% - 1280px) / 2)) 40px;
+  color: var(--mint);
+  background: var(--ink);
+}
+
+.game-page__header {
+  display: grid;
+  gap: 12px;
+  padding: 26px 0 22px;
+}
+
+.game-page__header h1 {
+  font: 900 clamp(40px, 5.6vw, 88px)/0.92 var(--heavy);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: var(--mint);
+  text-shadow: none;
+}
+
+
+.game-page__header .error {
+  justify-self: start;
+  padding: 8px 14px;
+  font-weight: 800;
+  color: #fff;
+  background: #d4002a;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--moss);
+}
+
+/* pill buttons, as on the homepage */
+.game-page__back,
+.game-page__giveup {
+  min-height: 48px;
+  padding: 0 22px;
+  font: 900 15px var(--heavy);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--moss);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.game-page__back:hover:enabled,
+.game-page__giveup:hover:enabled {
+  background: #fff;
+  color: var(--ink);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--moss);
+}
+
+.game-page__back:active:enabled,
+.game-page__giveup:active:enabled {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--moss);
+}
+
+/* winner banner and open challenge: red pixel SYSTEM ALERT windows (base style in Board.css) */
+.game-page__winner h2 {
+  padding: 18px 20px;
+  font: 22px Silkscreen, monospace;
+  text-align: center;
+  color: #fff;
+}
+
+.game-page__challenge-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.game-page__challenge h3 {
+  font: 18px Silkscreen, monospace;
+  color: #ff8fa0;
+}
+
+.game-page__challenge p {
+  margin-top: 4px;
+  font-family: Figtree, sans-serif;
+  color: #f4f0e6;
+}
+
+/* board on the left, players on the right */
+.game-page__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  gap: 24px;
+  align-items: start;
+}
+
+.game-page__main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* the players stay in view while you scroll the board */
+.game-page__side {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.game-page__side .player-panel {
+  max-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-page__back,
+  .game-page__giveup {
+    transition: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .game-page__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .game-page__side {
+    position: static;
+  }
+}
+
+/* the winner's name with OWNED sprayed over it */
+.game-page__winner-name {
+  position: relative;
+  display: inline-block;
+}
+
+.game-page__winner-name .spray-text {
+  position: absolute;
+  left: -0.4em;
+  top: -0.6em;
+  height: 2.2em;
+}
