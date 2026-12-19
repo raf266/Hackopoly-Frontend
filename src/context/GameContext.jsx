@@ -31,7 +31,13 @@ export function GameProvider({ code, user, children }) {
 
     function join() {
       socket.emit("game:join", { code: upperCode }, (res) => {
-        if (!res?.ok) setError(res?.error || "Could not join the game");
+        if (!res?.ok) return setError(res?.error || "Could not join the game");
+        // everyone else in the game is offline until they come back
+        const here = (res.online || []).map(idOf);
+        setOnline((o) => ({
+          ...Object.fromEntries(Object.keys(o).map((id) => [id, false])),
+          ...Object.fromEntries(here.map((id) => [id, true])),
+        }));
       });
     }
 

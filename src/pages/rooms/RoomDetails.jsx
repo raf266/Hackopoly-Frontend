@@ -73,6 +73,14 @@ function RoomDetails({ user }) {
         }
     }, [isPlayer, room?.status, room?.code, navigate]);
 
+    // After a dropped connection, go back into the room
+    useEffect(() => {
+        if (!isPlayer) return;
+        const rejoin = () => socket.emit('game:join', { code });
+        socket.on('connect', rejoin);
+        return () => socket.off('connect', rejoin);
+    }, [isPlayer, code]);
+
     function handleJoin() {
         setBusy(true);
         setActionError('');
