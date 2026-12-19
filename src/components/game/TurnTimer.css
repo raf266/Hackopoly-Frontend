@@ -1,0 +1,38 @@
+/* turn countdown, under the dice */
+.turn-timer {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: Oxanium, Figtree, sans-serif;
+  font-size: 0.85rem;
+  color: #8fbfa6;
+}
+
+.turn-timer__clock {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #e0fac0;
+}
+
+.turn-timer--mine .turn-timer__clock {
+  font-size: 1.1rem;
+}
+
+/* last seconds: red, and a pulse on your own turn */
+.turn-timer--warn .turn-timer__clock {
+  color: #ff4d6d;
+}
+
+.turn-timer--warn.turn-timer--mine .turn-timer__clock {
+  animation: turn-timer-pulse 1s ease-in-out infinite;
+}
+
+@keyframes turn-timer-pulse {
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-timer--warn.turn-timer--mine .turn-timer__clock {
+    animation: none;
+  }
+}

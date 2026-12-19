@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useGame } from "../../context/GameContext";
+import TurnTimer from "./TurnTimer";
 import "./DiceRoller.css";
 
 const ROLL_MS = 900; 
@@ -108,6 +109,8 @@ export default function DiceRoller() {
       </button>
 
       <p className="dice-label" aria-live="polite">{label}</p>
+
+      <TurnTimer />
 
       {isMyTurn && room?.status === "active" && (
         <div className="dice-end">
