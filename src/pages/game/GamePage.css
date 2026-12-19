@@ -141,15 +141,14 @@
   }
 }
 
-/* the winner's name with OWNED sprayed over it */
+/* the winner's name, with OWNED sprayed beside it so the name stays readable */
 .game-page__winner-name {
-  position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
 }
 
 .game-page__winner-name .spray-text {
-  position: absolute;
-  left: -0.4em;
-  top: -0.6em;
-  height: 2.2em;
+  height: 1.9em;
+  margin: -0.6em 0 -0.4em; /* the tag may poke out of the line without making it taller */
 }

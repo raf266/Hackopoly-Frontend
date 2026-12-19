@@ -48,7 +48,7 @@ function GameScreen() {
               <span className="pixel-window__x" aria-hidden="true">X</span>
             </header>
             <h2>
-              Game over! Winner:{" "}
+              Game over! {winners.length > 1 ? "Winners" : "Winner"}:{" "}
               <span className="game-page__winner-name">
                 {players.filter((p) => winners.includes(String(p.user._id))).map((p) => p.user.username).join(" & ")}
                 <SprayText word="OWNED" color="#e8255a" rotate={-6} delay={300} />
