@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { submitFlag } from '../services/challengeService';
+import './ChallengeModal.css';
 
 
 const ChallengeModal = ({
@@ -181,7 +182,7 @@ useEffect(() => {
                         Enter your flag
                     </label>
 
-                    <input style={{ color: '#ffffff', caretColor: '#ffffff' }}
+                    <input
                         id="flag"
                         type="text"
                         placeholder="FLAG{your_answer}"
