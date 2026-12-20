@@ -1,31 +1,198 @@
-/* layout only: tiles round the edge of a 4×3 grid, dice in the middle */
+/* the game board as a classic property board: one cream board in a thick ink frame,
+   squares edge to edge with ink lines between them, bigger corners, each square's
+   colour bar on the edge facing the middle, and the dice in a deep green centre.
+   The bar colours are the homepage deeds' (bands.js). */
+.board {
+  --ink: #0a0f0c;
+  --lime: #b2ec2f;
+  --paper: #d3eadb; /* the classic board green */
+  --paint: #ff2e4d;
+  --heavy: Montserrat, "Arial Black", system-ui, sans-serif;
+
+  /* a rectangle that fills its column and is as tall as the screen below the navbar
+     allows, so the whole board shows without scrolling */
+  width: 100%;
+  height: max(460px, calc(100dvh - 62px - 16px - 28px));
+  overflow: hidden;
+  background: var(--ink); /* shows through the gaps as the lines between squares */
+  border: 6px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 10px 10px 0 var(--lime);
+}
+
+/* 16 squares round the edge of a 5x5 grid, corners a little bigger, dice in the 3x3 middle */
 .board__tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: auto minmax(220px, auto) auto;
-  gap: 6px;
+  height: 100%;
+  grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr);
+  grid-template-rows: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.2fr);
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* each piece of a tile on its own line */
-.tile > span {
-  display: block;
+/* ---------- one square ---------- */
+.tile {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  container: tile / size; /* so a short square can drop details (below) */
+  color: var(--ink);
+  font-family: Figtree, system-ui, sans-serif;
+  background: var(--paper);
 }
 
-/* player tokens standing on a tile */
+/* the colour bar sits on the side facing the middle of the board */
+.tile--top { flex-direction: column-reverse; }
+.tile--bottom { flex-direction: column; }
+.tile--left { flex-direction: row-reverse; }
+.tile--right { flex-direction: row; }
+
+.tile__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--band);
+}
+
+.tile--top .tile__bar,
+.tile--bottom .tile__bar {
+  height: 32px;
+}
+
+.tile--top .tile__bar { border-top: 3px solid var(--ink); }
+.tile--bottom .tile__bar { border-bottom: 3px solid var(--ink); }
+
+.tile--left .tile__bar,
+.tile--right .tile__bar {
+  width: 32px;
+}
+
+.tile--left .tile__bar { border-left: 3px solid var(--ink); }
+.tile--right .tile__bar { border-right: 3px solid var(--ink); }
+
+/* the square's number, in a little ink circle on the bar */
+.tile__index {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font: 900 12px var(--heavy);
+  color: #fff;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+/* name at the top, price at the bottom, like a property square */
+.tile__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 8px 9px;
+  text-align: center;
+  container-type: inline-size; /* so the name can size itself to the square */
+}
+
+.tile__name {
+  /* shrinks on narrow squares; the longest words break with a hyphen on a phone */
+  font: 900 min(15px, 9.5cqi)/1.05 var(--heavy);
+  text-transform: uppercase;
+  hyphens: auto;
+}
+
+.tile__category {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #3f6a52;
+}
+
+/* the middle of a square: the server's sticker as a backdrop, with anyone standing
+   here on top of it. Takes whatever height the name and price leave, and the sticker
+   and tokens shrink to fit it, so a short square never cuts off its price */
+.tile__art {
+  position: relative;
+  flex: 1 1 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  container-type: size;
+}
+
+/* centred behind the tokens, as big as the space allows */
+.tile .tile__art .tile__sticker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: min(68px, 100cqh, 80cqw);
+  translate: -50% -50%;
+}
+
+.tile--special .tile__art .tile__sticker {
+  width: min(84px, 100cqh, 80cqw);
+}
+
+/* the tokens stand in front of the sticker */
+.tile__art .tile__tokens {
+  position: relative;
+  z-index: 1;
+}
+
+.tile__art .token {
+  max-height: 100cqh;
+  max-width: 91cqh;
+}
+
+/* a white die-cut edge and a hard shadow, tilted a little, like a real sticker */
+.tile__sticker {
+  flex: none;
+  width: 46px;
+  filter:
+    drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff)
+    drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff)
+    drop-shadow(3px 4px 0 #0a0f0c40);
+  transform: rotate(-7deg);
+}
+
+.tile:nth-child(even) .tile__sticker {
+  transform: rotate(6deg);
+}
+
+
+.tile__sticker svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* players standing here, overlapping a little when there are several */
 .tile__tokens {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  align-items: flex-end;
 }
 
-/* each player's token sticker */
 .token {
-  display: block;
-  width: 30px;
-  height: 33px;
+  flex: none;
+  width: 52px;
+  height: 57px;
+  /* a white outline so the piece stands out on the sticker behind it */
+  filter:
+    drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)
+    drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+    drop-shadow(2px 3px 0 #0a0f0c55);
+}
+
+.token + .token {
+  margin-left: -10px;
 }
 
 .token svg {
@@ -35,16 +202,338 @@
   overflow: visible;
 }
 
-/* whose turn it is: a little bigger */
+/* whose turn it is: bigger, in front, and bobbing */
 .token--current {
-  transform: scale(1.2);
+  position: relative;
+  z-index: 1;
   transform-origin: bottom center;
+  animation: token-bob 1.6s ease-in-out infinite;
 }
 
-/* middle of the board (dice) */
-.board__center {
-  grid-row: 2;
-  grid-column: 2 / 4;
-  display: grid;
-  place-items: center;
+@keyframes token-bob {
+  0%, 100% { transform: scale(1.2) translateY(0); }
+  50% { transform: scale(1.2) translateY(-4px); }
 }
+
+/* who owns it: a chip (no chip = nobody yet) */
+.tile__owner {
+  max-width: 100%;
+  padding: 3px 10px;
+  font: 900 11px var(--heavy);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+}
+
+.tile--taken .tile__owner {
+  color: var(--lime);
+  background: var(--ink);
+}
+
+.tile__price {
+  font: 800 12px var(--heavy);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* your squares: a light lime square and a lime chip */
+.tile--mine {
+  background: #e6f7c4;
+}
+
+.tile--mine .tile__owner {
+  color: var(--ink);
+  background: var(--lime);
+}
+
+.tile--mine .tile__owner::before {
+  content: "★ ";
+}
+
+/* frozen by ransomware: icy stripes until the owner solves the recovery puzzle */
+.tile--frozen {
+  background: repeating-linear-gradient(-45deg, #e6f6ff 0 10px, #cfeaff 10px 20px);
+}
+
+.tile--frozen .tile__owner {
+  color: #fff;
+  background: #1f6fe0;
+}
+
+.tile--frozen .tile__owner::before {
+  content: "❄ ";
+}
+
+/* Headquarters: the red boss square, with a gold number
+   (a black bar would vanish into the lines between squares) */
+.tile--boss {
+  box-shadow: inset 0 0 0 4px var(--paint);
+}
+
+.tile--boss .tile__bar {
+  background: var(--paint);
+}
+
+.tile--boss .tile__index {
+  color: var(--ink);
+  background: #ffc53d;
+}
+
+/* ---------- GO, Quarantine, Security Alerts and Breach! ---------- */
+.tile--special .tile__body {
+  justify-content: center;
+}
+
+.tile--special .tile__name {
+  font-size: min(16px, 11cqi);
+}
+
+.tile--special .tile__sticker {
+  width: 58px;
+}
+
+/* GO: a big black GO, the arrow is on its sticker */
+
+.tile--start .tile__name {
+  font-size: min(34px, 22cqi);
+  line-height: 1;
+}
+
+.tile--start .tile__category {
+  color: var(--ink);
+}
+
+/* Quarantine: an orange cell inside the corner, like the jail on a real board */
+.tile--quarantine {
+  box-shadow: inset 0 0 0 7px #f58a1f;
+  outline: 3px dashed var(--ink);
+  outline-offset: -5px;
+}
+
+/* Breach!: the name in alarm red */
+.tile--goToQuarantine .tile__name {
+  color: #e2232a;
+}
+
+/* a player serving their Quarantine: behind bars */
+.token--quarantined {
+  position: relative;
+}
+
+.token--quarantined::after {
+  content: "";
+  position: absolute;
+  inset: -2px -4px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2.5px, transparent 2.5px 8px);
+  border-top: 2.5px solid var(--ink);
+  border-bottom: 2.5px solid var(--ink);
+}
+
+/* ---------- middle of the board: the same green as the squares, like a real board,
+   with the name on a red banner corner to corner and the Security Alert deck ---------- */
+.board__center {
+  position: relative;
+  grid-row: 2 / 5;
+  grid-column: 2 / 5;
+  overflow: hidden;
+  container-type: size; /* the banner and card spot size themselves to it */
+  background: var(--paper);
+}
+
+.board__logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0.12em 0.45em 0.08em;
+  font: 900 min(11cqw, 15cqh)/1 var(--heavy);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  -webkit-text-stroke: 0.06em var(--ink);
+  paint-order: stroke fill;
+  background: #e2232a;
+  border: 4px solid var(--ink);
+  box-shadow: inset 0 0 0 4px #fff, 6px 6px 0 var(--ink);
+  transform: translate(-50%, -50%) rotate(-30deg);
+  pointer-events: none;
+}
+
+/* the deck: face-down cards stacked a little untidily on a dashed spot */
+.board__deck {
+  position: absolute;
+  top: 8%;
+  left: 6%;
+  width: min(38cqw, 46cqh);
+  aspect-ratio: 1.5;
+  padding: 10px;
+  border: 3px dashed #2d5a40;
+  border-radius: 14px;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+/* the cards underneath */
+.board__deck::before,
+.board__deck::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  background: #ffd23f;
+  border: 2.5px solid #0a0f0c;
+  border-radius: 10px;
+}
+
+.board__deck::before { transform: translate(7px, 6px) rotate(4deg); }
+.board__deck::after { transform: translate(3px, 3px) rotate(2deg); }
+
+.board__deck .alert-back {
+  box-shadow: 3px 3px 0 #0a0f0c40;
+}
+
+/* ---------- small screens ---------- */
+/* stacked under the players on a narrow screen: back to a square */
+@media (max-width: 800px) {
+  .board {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .board {
+    border-width: 4px;
+    border-radius: 10px;
+    box-shadow: 6px 6px 0 var(--lime);
+  }
+
+  .board__tiles {
+    gap: 2px;
+  }
+
+  .tile--top .tile__bar,
+  .tile--bottom .tile__bar {
+    height: 22px;
+  }
+
+  .tile--left .tile__bar,
+  .tile--right .tile__bar {
+    width: 22px;
+  }
+
+  .tile__index {
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+  }
+
+  .tile__body {
+    padding: 6px 3px;
+  }
+
+  .tile__category {
+    display: none;
+  }
+
+  .tile__art {
+    gap: 2px;
+  }
+
+  .tile__sticker {
+    width: 26px;
+  }
+
+  .tile--special .tile__sticker {
+    width: 34px;
+  }
+
+  .tile--start .tile__name {
+    font-size: 20px;
+  }
+
+  .token {
+    width: 36px;
+    height: 40px;
+  }
+
+  .token + .token {
+    margin-left: -8px;
+  }
+
+  .tile__owner {
+    padding: 2px 6px;
+    font-size: 9px;
+    border-width: 2px;
+  }
+
+  .tile__price {
+    font-size: 10px;
+  }
+}
+
+/* ---------- short squares (small windows): keep the essentials ---------- */
+@container tile (max-height: 170px) {
+  .tile__category {
+    display: none;
+  }
+
+  .tile__body {
+    gap: 2px;
+    padding: 6px 5px;
+  }
+
+  .tile__sticker {
+    width: 34px;
+  }
+
+  .tile--special .tile__sticker {
+    width: 44px;
+  }
+
+  .token {
+    width: 40px;
+    height: 44px;
+  }
+}
+
+@container tile (max-height: 125px) {
+  .tile__body {
+    gap: 1px;
+    padding: 4px;
+  }
+
+  .tile__name {
+    font-size: min(11px, 8.5cqi);
+  }
+
+  .tile__sticker,
+  .tile--special .tile__sticker {
+    width: 24px;
+  }
+
+  .tile__owner {
+    padding: 1px 6px;
+    font-size: 9px;
+  }
+
+  .tile__price {
+    font-size: 10px;
+  }
+
+  .token {
+    width: 32px;
+    height: 35px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .token--current {
+    animation: none;
+    transform: scale(1.2);
+  }
+}
+

@@ -21,7 +21,7 @@ function Crown() {
 }
 
 export default function PlayerList() {
-  const { room, players, board, online, currentPlayer, user } = useGame();
+  const { room, players, board, online, currentPlayer, user, isQuarantined } = useGame();
   if (!players || !room) return null;
 
   const myId = idOf(user?._id);
@@ -68,7 +68,7 @@ export default function PlayerList() {
                 <span className="player-item__meta">
                   <span className="sr-only">{status.label}. </span>
                   {isCurrent && "Playing · "}
-                  Square {p.position} · {count} {count === 1 ? "territory" : "territories"}
+                  {isQuarantined(p) ? "In quarantine" : `Square ${p.position}`} · {count} {count === 1 ? "territory" : "territories"}
                 </span>
               </span>
 
