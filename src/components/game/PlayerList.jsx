@@ -83,7 +83,9 @@ export default function PlayerList() {
       </ul>
 
       <p className="player-panel__footer">
-        {room.status === "finished" ? "Game over" : <>Round <strong>{room.round} / {room.maxRounds}</strong></>}
+        {room.status === "finished" ? "Game over"
+          : room.status === "suddenDeath" ? <strong>Sudden Death</strong>
+          : <>Round <strong>{room.round} / {room.maxRounds}</strong></>}
       </p>
     </section>
   );
