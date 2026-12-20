@@ -8,19 +8,20 @@
   --heavy: Montserrat, "Arial Black", system-ui, sans-serif;
 
   min-height: calc(100vh - 62px);
-  padding: 0 max(16px, calc((100% - 1280px) / 2)) 40px;
+  padding: 0 max(16px, calc((100% - 1480px) / 2)) 40px;
   color: var(--mint);
   background: var(--ink);
 }
 
+/* the room name and notices, at the top of the right-hand column */
 .game-page__header {
   display: grid;
   gap: 12px;
-  padding: 26px 0 22px;
 }
 
 .game-page__header h1 {
-  font: 900 clamp(40px, 5.6vw, 88px)/0.92 var(--heavy);
+  font: 900 clamp(30px, 3.4vw, 52px)/0.92 var(--heavy);
+  overflow-wrap: anywhere;
   text-transform: uppercase;
   letter-spacing: -0.02em;
   color: var(--mint);
@@ -39,8 +40,24 @@
   box-shadow: 4px 4px 0 var(--moss);
 }
 
+/* what a square just did to someone */
+.game-page__notice {
+  justify-self: start;
+  padding: 8px 16px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--g);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--moss);
+}
+
+.game-page__notice b {
+  font-family: var(--heavy);
+  text-transform: uppercase;
+}
+
 /* pill buttons, as on the homepage */
-.game-page__back,
 .game-page__giveup {
   min-height: 48px;
   padding: 0 22px;
@@ -54,7 +71,6 @@
   transition: transform 0.12s, box-shadow 0.12s;
 }
 
-.game-page__back:hover:enabled,
 .game-page__giveup:hover:enabled {
   background: #fff;
   color: var(--ink);
@@ -62,18 +78,40 @@
   box-shadow: 6px 6px 0 var(--moss);
 }
 
-.game-page__back:active:enabled,
 .game-page__giveup:active:enabled {
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 var(--moss);
 }
 
-/* winner banner and open challenge: red pixel SYSTEM ALERT windows (base style in Board.css) */
-.game-page__winner h2 {
-  padding: 18px 20px;
-  font: 22px Silkscreen, monospace;
-  text-align: center;
+/* winner banner and open challenge: red SYSTEM ALERT windows */
+.pixel-window {
+  overflow: hidden;
   color: #fff;
+  background: #e0353d;
+  border: 4px solid #fff;
+  border-radius: 18px;
+  box-shadow: 6px 6px 0 var(--g);
+}
+
+.pixel-window__bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 14px;
+  font: 13px Silkscreen, monospace;
+  background: var(--ink);
+}
+
+/* reopens the game-over pop-up after its X */
+.game-page__results {
+  padding: 12px 16px;
+  font: 900 15px var(--heavy);
+  text-transform: uppercase;
+  color: #fff;
+  background: #ff2e4d;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--g);
+  cursor: pointer;
 }
 
 .game-page__challenge-body {
@@ -97,6 +135,7 @@
 
 /* board on the left, players on the right */
 .game-page__layout {
+  padding-top: 16px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
   gap: 24px;
@@ -106,6 +145,7 @@
 .game-page__main {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 16px;
   min-width: 0;
 }
@@ -118,16 +158,82 @@
   flex-direction: column;
   align-items: stretch;
   gap: 12px;
+  min-height: calc(100dvh - 62px - 16px - 28px); /* as tall as the board, so the dice can sit at its bottom */
 }
 
 .game-page__side .player-panel {
   max-width: none;
 }
 
+/* the dice under the players, straight on the dark page */
+.game-page__dice {
+  display: flex;
+  justify-content: center;
+  margin-top: auto; /* down at the bottom of the column, level with the bottom of the board */
+}
+
+/* beside the board: a big button with the bar and pill next to it, so it stays short */
+.game-page__dice .dice-roller {
+  --btn: 180px;
+  --dice-size: 84px;
+  --bar: 160px;
+  flex-direction: row;
+  gap: 18px;
+}
+
+.game-page__dice .dice-pill {
+  white-space: normal;
+  max-width: var(--bar);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .game-page__back,
   .game-page__giveup {
     transition: none;
+  }
+}
+
+/* a short laptop screen: a tighter player list and room name, so the dice under the
+   players still show without scrolling */
+@media (min-width: 801px) and (max-height: 900px) {
+  .game-page__header h1 {
+    font-size: clamp(26px, 2.8vw, 40px);
+  }
+
+  .game-page__side {
+    gap: 10px;
+  }
+
+  .game-page__side .player-panel {
+    padding: 12px 12px 10px;
+  }
+
+  .game-page__side .player-panel::before {
+    margin-bottom: 8px;
+    font-size: 20px;
+  }
+
+  .game-page__side .player-panel__list {
+    gap: 6px;
+  }
+
+  .game-page__side .player-item {
+    padding: 4px 10px;
+  }
+
+  .game-page__side .player-item__avatar {
+    width: 34px;
+    height: 38px;
+  }
+
+  .game-page__side .player-panel__footer {
+    padding-top: 8px;
+  }
+
+  .game-page__dice .dice-roller {
+    --btn: 140px;
+    --dice-size: 64px;
+    --bar: 150px;
+    gap: 14px;
   }
 }
 
@@ -139,16 +245,29 @@
   .game-page__side {
     position: static;
   }
-}
 
-/* the winner's name, with OWNED sprayed beside it so the name stays readable */
-.game-page__winner-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-}
+  /* on a phone the side is under the board: dice first, so rolling needs no scrolling */
+  .game-page__dice {
+    order: 1;
+  }
 
-.game-page__winner-name .spray-text {
-  height: 1.9em;
-  margin: -0.6em 0 -0.4em; /* the tag may poke out of the line without making it taller */
+  .game-page__side .player-panel {
+    order: 2;
+  }
+
+  .game-page__side {
+    min-height: 0;
+  }
+
+  .game-page__dice {
+    margin-top: 0;
+  }
+
+  /* under the board on a phone: stacked, and big */
+  .game-page__dice .dice-roller {
+    --btn: 170px;
+    --dice-size: 78px;
+    --bar: 220px;
+    flex-direction: column;
+  }
 }

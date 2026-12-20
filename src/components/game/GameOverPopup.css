@@ -1,0 +1,276 @@
+/* the game-over pop-up: a cream card like a title deed, in an ink frame with a hard
+   lime shadow, a gold star on a red ribbon, white rows with the winner's in lime,
+   and gold, silver and bronze rank badges */
+.game-over {
+  --ink: #0a0f0c;
+  --lime: #b2ec2f;
+  --paper: #fbf4e2;
+  --paint: #ff2e4d;
+  --heavy: Montserrat, "Arial Black", system-ui, sans-serif;
+
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 70px 16px 24px;
+  overflow-y: auto;
+  background: rgb(10 15 12 / 0.72);
+  animation: game-over-fade 0.25s ease-out;
+}
+
+.game-over__card {
+  position: relative;
+  width: min(560px, 100%);
+  padding: 64px 28px 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 6px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 12px 12px 0 var(--lime);
+  animation: game-over-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* the star in its round badge, sitting on top of the ribbon */
+.game-over__star {
+  position: absolute;
+  top: -58px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  background: #fff;
+  border: 6px solid var(--ink);
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.game-over__star svg {
+  width: 56px;
+  fill: #ffc531;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  animation: game-over-spin 0.9s 0.2s ease-out both;
+}
+
+.game-over__ribbon {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  padding: 8px 34px;
+  white-space: nowrap;
+  font: 900 26px/1 var(--heavy);
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--paint);
+  border: 5px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--ink);
+  transform: translateX(-50%) rotate(-2deg);
+}
+
+.game-over__close {
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  font: 900 20px var(--heavy);
+  color: #fff;
+  background: var(--paint);
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+
+.game-over__close:hover {
+  transform: rotate(90deg);
+  transition: transform 0.2s;
+}
+
+.game-over__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* rank badge + row: medal colours on the badge, the winner's row in lime */
+.game-over__row {
+  --badge: #fff;
+  --row: #fff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: game-over-slide 0.4s var(--delay) ease-out both;
+}
+
+.game-over__row--1 { --badge: #ffc531; --row: var(--lime); }
+.game-over__row--2 { --badge: #d5dbe2; }
+.game-over__row--3 { --badge: #e0a26a; }
+
+.game-over__rank {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  font: 900 28px var(--heavy);
+  color: var(--ink);
+  background: var(--badge);
+  border: 4px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.game-over__pill {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 16px 6px 8px;
+  color: var(--ink);
+  background: var(--row);
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.game-over__token {
+  flex: none;
+  width: 40px;
+  height: 44px;
+}
+
+.game-over__who {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.game-over__who b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  font: 900 18px/1.1 var(--heavy);
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.game-over__who small {
+  font: 600 12.5px Figtree, system-ui, sans-serif;
+}
+
+.game-over__you {
+  padding: 1px 7px;
+  font-size: 10px;
+  color: var(--lime);
+  background: var(--ink);
+  border-radius: 999px;
+}
+
+.game-over__score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 900 20px var(--heavy);
+}
+
+.game-over__coin {
+  width: 18px;
+  height: 18px;
+  background: #ffc531;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+/* OWNED tagged over the winner's row */
+.game-over__pill .spray-text {
+  position: absolute;
+  right: 120px;
+  top: 50%;
+  height: 46px;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.game-over__lobby {
+  display: block;
+  margin: 26px auto -26px;
+  padding: 12px 40px;
+  font: 900 18px var(--heavy);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--lime);
+  border: 5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 5px 5px 0 var(--ink);
+  cursor: pointer;
+}
+
+.game-over__lobby:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+@keyframes game-over-fade {
+  from { opacity: 0; }
+}
+
+@keyframes game-over-pop {
+  from { opacity: 0; transform: scale(0.7) translateY(30px); }
+}
+
+@keyframes game-over-spin {
+  from { transform: scale(0) rotate(-180deg); }
+}
+
+@keyframes game-over-slide {
+  from { opacity: 0; transform: translateX(-24px); }
+}
+
+@media (max-width: 520px) {
+  .game-over__card {
+    padding: 60px 14px 0;
+  }
+
+  .game-over__ribbon {
+    font-size: 20px;
+  }
+
+  .game-over__close {
+    right: -8px;
+  }
+
+  .game-over__rank {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+
+  .game-over__token {
+    display: none;
+  }
+
+  .game-over__pill .spray-text {
+    display: none; /* no room beside the name on a phone */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-over,
+  .game-over__card,
+  .game-over__star svg,
+  .game-over__row {
+    animation: none;
+  }
+}

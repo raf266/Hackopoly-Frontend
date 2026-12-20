@@ -1,12 +1,12 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { GameProvider, useGame } from "../../context/GameContext";
 import DiceRoller from "../../components/game/DiceRoller";
 import PlayerList from "../../components/game/PlayerList";
 import Board from "../../components/game/Board";
 import "./GamePage.css";
-import SprayText from "../../components/spray/SprayText";
+import GameOverPopup from "../../components/game/GameOverPopup";
 import ChallengeModal from "../../components/ChallengeModal";
 // Member 4 replaces the board section with <Board />, Member 2 adds <DiceRoller />
 // and <PlayerList />, Member 3 adds <ChallengeModal />.
@@ -15,9 +15,10 @@ function GameScreen() {
   const navigate = useNavigate();
   const {
     room, loading, error, players,
-    challenge, hasMyOpenChallenge, winners,
+    challenge, hasMyOpenChallenge, winners, notice,
     giveUpChallenge, submitFlag,
   } = useGame();
+  const [hideResults, setHideResults] = useState(false); // the X on the game-over pop-up
 
   useEffect(() => {
     if (room?.status === "waiting") navigate(`/room/${room.code}`);
@@ -37,33 +38,11 @@ function GameScreen() {
 
   return (
     <div className="game-page">
-      <header className="game-page__header">
-        <h1>{room.name || "Hackopoly"}</h1>
-        {error && <p className="error">{error}</p>}
-
-        {winners && (
-          <section className="pixel-window pixel-window--alert game-page__winner" role="status">
-            <header className="pixel-window__bar">
-              <span>SYSTEM ALERT</span>
-              <span className="pixel-window__x" aria-hidden="true">X</span>
-            </header>
-            <h2>
-              {/* a draw: Sudden Death ended with nobody solving it, so the tied players share it */}
-              {room.decidedBy === "draw" ? "Draw!" : "Game over!"} {winners.length > 1 ? "Winners" : "Winner"}:{" "}
-              <span className="game-page__winner-name">
-                {players.filter((p) => winners.includes(String(p.user._id))).map((p) => p.user.username).join(" & ")}
-                <SprayText word="OWNED" color="#e8255a" rotate={-6} delay={300} />
-              </span>
-            </h2>
-          </section>
-        )}
-      </header>
-
       <div className="game-page__layout">
         {/* left: the board and everything you do on it */}
         <main className="game-page__main">
-          {/* tiles round the edge, dice in the middle */}
-          <Board>{!winners && <DiceRoller />}</Board>
+          {/* tiles round the edge, the name and the alert cards in the middle */}
+          <Board />
 
           {(challenge || hasMyOpenChallenge) && (
             <section className="pixel-window pixel-window--alert game-page__challenge">
@@ -97,12 +76,42 @@ function GameScreen() {
           )}
         </main>
 
-        {/* right: the players, next to the board */}
+        {/* right: the room name and what just happened, then the players.
+            Up here so the board can start under the navbar and fit the window */}
         <aside className="game-page__side">
+          <header className="game-page__header">
+            <h1>{room.name || "Hackopoly"}</h1>
+            {error && <p className="error">{error}</p>}
+            {/* what a square just did: passing GO, a Security Alert, a Breach! */}
+            {notice && !winners && (
+              <p className="game-page__notice" role="status">
+                <b>{players.find((p) => String(p.user._id) === String(notice.userId))?.user.username ?? "Someone"}</b>{" "}
+                {notice.text}
+              </p>
+            )}
+
+            {/* once the pop-up is closed, this brings the ranking back */}
+            {winners && hideResults && (
+              <button className="game-page__results" onClick={() => setHideResults(false)}>
+                {room.decidedBy === "draw" ? "Draw!" : "Game over!"} See the ranking
+              </button>
+            )}
+          </header>
           <PlayerList />
-          <button className="game-page__back" onClick={() => navigate("/lobby")}>Back to Lobby</button>
+          {/* the dice under the players, with the turn timer, down at the bottom of the column
+              (no Back to Lobby here: the navbar has Lobby, and the game-over pop-up its own button) */}
+          {!winners && (
+            <section className="game-page__dice" aria-label="Dice">
+              <DiceRoller />
+            </section>
+          )}
         </aside>
       </div>
+
+      {/* a draw: Sudden Death ended with nobody solving it, so the tied players share it */}
+      {winners && !hideResults && (
+        <GameOverPopup onClose={() => setHideResults(true)} onLobby={() => navigate("/lobby")} />
+      )}
     </div>
   );
 }
