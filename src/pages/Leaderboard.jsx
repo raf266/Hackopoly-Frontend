@@ -2,14 +2,22 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getLeaderboard } from "../services/profile";
 import SprayText from "../components/spray/SprayText";
-import TokenIcon from "../components/hackopoly/TokenIcon";
+import Avatar from "../components/Avatar";
 import Logo from "../components/hackopoly/Logo";
-import { TOKEN_KEYS } from "../components/hackopoly/art";
 import "./rooms/Hub.css";
 import "./Leaderboard.css";
 
-// The leaderboard has no board tokens, so each place gets a sticker of its own
-const stickerFor = (position) => TOKEN_KEYS[(position - 1) % TOKEN_KEYS.length];
+// each player's own avatar: the colour and token they picked on their profile
+function PlayerAvatar({ player, className }) {
+  return (
+    <Avatar
+      className={className}
+      name={player.username}
+      color={player.avatarColor}
+      token={player.avatarToken}
+    />
+  );
+}
 
 function Crown() {
   return (
@@ -28,7 +36,7 @@ function Name({ player }) {
   );
 }
 
-// one of the top three: place, sticker in a ring, name, XP
+// one of the top three: place, their avatar in a ring, name, XP
 function Podium({ player }) {
   if (!player) return <li className="lb__spot lb__spot--empty" aria-hidden="true" />;
   const first = player.position === 1;
@@ -39,7 +47,7 @@ function Podium({ player }) {
       </span>
       <span className="lb__ring">
         {first && <Crown />}
-        <TokenIcon token={stickerFor(player.position)} className="lb__sticker" />
+        <PlayerAvatar player={player} className="lb__face" />
       </span>
       <b className="lb__spot-name"><Name player={player} /></b>
       <span className="lb__spot-xp">{player.xp} XP</span>
@@ -118,7 +126,7 @@ function Leaderboard() {
               {rest.map((player) => (
                 <li key={player.userId} className={`lb__row${player.isYou ? " lb__row--you" : ""}`}>
                   <span className="lb__pos">#{player.position}</span>
-                  <TokenIcon token={stickerFor(player.position)} className="lb__avatar" />
+                  <PlayerAvatar player={player} className="lb__avatar" />
                   <span className="lb__who">
                     <b><Name player={player} /></b>
                     <small>{player.rank} · {player.wins} {player.wins === 1 ? "win" : "wins"}</small>

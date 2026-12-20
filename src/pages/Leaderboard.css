@@ -186,15 +186,29 @@
   box-shadow: 0 0 0 10px #ff1a1a2e, 0 0 60px #ff1a1a55;
 }
 
-.lb__sticker {
-  width: 62%;
+/* the player's avatar fills the ring: their colour, their token (or initials) */
+.lb__face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  font: 900 clamp(40px, 6vw, 72px)/1 var(--heavy);
+}
+
+.lb__spot--1 .lb__face {
+  font-size: clamp(52px, 8vw, 96px);
+}
+
+.lb__face .avatar__token {
+  width: 64%;
+  height: auto;
   aspect-ratio: 100 / 110;
-  transform: translateY(-4%) rotate(4deg);
+  translate: none;
+  transform: translateY(-2%) rotate(4deg);
   transition: transform 0.25s;
 }
 
-.lb__spot:hover .lb__sticker {
-  transform: translateY(-10%) rotate(-4deg);
+.lb__spot:hover .lb__face .avatar__token {
+  transform: translateY(-8%) rotate(-4deg);
 }
 
 .lb__crown {
@@ -288,11 +302,12 @@
 .lb__avatar {
   display: grid;
   place-items: center;
+  flex: none;
   width: 56px;
   height: 56px;
-  padding: 5px;
-  background: var(--paper);
+  border: 3px solid var(--paper);
   border-radius: 50%;
+  font: 900 20px/1 var(--heavy);
 }
 
 .lb__who b {
@@ -353,7 +368,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lb__sticker,
+  .lb__face .avatar__token,
   .lb__row {
     transition: none;
   }
