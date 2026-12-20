@@ -33,7 +33,10 @@ function GameScreen() {
       </main>
     );
   }
-  if (loading || room.status === "waiting") return <p className="page muted">Loading game...</p>;
+
+  if (loading || room.status === "waiting") {
+    return <p className="page muted">Loading game...</p>;
+  }
 
   return (
     <div className="game-page">
@@ -41,7 +44,7 @@ function GameScreen() {
         <h1>{room.name || "Hackopoly"}</h1>
         {error && <p className="error">{error}</p>}
 
-        {winners && (
+        {winners?.length > 0 && (
           <section className="pixel-window pixel-window--alert game-page__winner" role="status">
             <header className="pixel-window__bar">
               <span>SYSTEM ALERT</span>
@@ -62,7 +65,9 @@ function GameScreen() {
         {/* left: the board and everything you do on it */}
         <main className="game-page__main">
           {/* tiles round the edge, dice in the middle */}
-          <Board>{!winners && <DiceRoller />}</Board>
+          <Board>
+            {room?.status === "active" && <DiceRoller />}
+          </Board>
 
           {(challenge || hasMyOpenChallenge) && (
             <section className="pixel-window pixel-window--alert game-page__challenge">
