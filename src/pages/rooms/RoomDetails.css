@@ -90,6 +90,10 @@
   background: var(--red);
 }
 
+.rd__status--suddenDeath {
+  background: var(--red);
+}
+
 .rd__status--finished {
   color: var(--ink);
   background: #e4e4e4;
