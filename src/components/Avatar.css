@@ -1,0 +1,25 @@
+/* round avatar: colour fill, initials or a token sticker; size from the parent's rules */
+.avatar {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #0a0f0c;
+  background: var(--avatar-bg, #c4f04d);
+}
+
+.avatar--dark {
+  color: #fffdf3;
+}
+
+.avatar__token {
+  display: block;
+  width: 86%;
+  height: 86%;
+  translate: 0 4%;
+}
+
+.avatar__token svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
