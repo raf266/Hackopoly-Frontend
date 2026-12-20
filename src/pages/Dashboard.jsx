@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { getDashboard } from "../services/profile"
+import { getDashboard } from "../services/profile";
+import "./rooms/Hub.css";
+import "./Stats.css";
+
+function Ticker() {
+  return (
+    <div className="hub__ticker" aria-hidden="true">
+      <div>{Array.from({ length: 6 }, (_, i) => <span key={i}>Roll the dice • Crack the servers • Own the network • Climb the ranks • </span>)}</div>
+    </div>
+  );
+}
 
 function Dashboard() {
   const [data, setData] = useState(null);
@@ -16,66 +26,99 @@ function Dashboard() {
       });
   }, []);
 
-  if (error) return <p>{error}</p>;
-  if (!data) return <p>Loading dashboard...</p>;
+  if (error || !data) {
+    return (
+      <main className="hub">
+        <Ticker />
+        <header className="hub__hero">
+          <h1 className="hub__big">Dashboard</h1>
+          <p className="hub__sub">{error || "Loading dashboard..."}</p>
+        </header>
+      </main>
+    );
+  }
 
   return (
-    <main className="dashboard">
-      <h1>Welcome, {data.username}</h1>
+    <main className="hub">
+      <Ticker />
 
-      <div className="dashboard-actions">
-        <Link to="/rooms/create">Create Room</Link>
-        <Link to="/rooms/join">Join Room</Link>
-        <Link to="/practice">Practice Mode</Link>
-        
-        <Link to="/match-history">
-          View My Match History
-        </Link>
-      </div>
+      <header className="hub__hero">
+        <h1 className="hub__big">{data.username}</h1>
+        <p className="hub__sub">Welcome back, hacker.</p>
+      </header>
 
-      <section>
-        <h2>Your Summary</h2>
-        <p>XP: {data.xp}</p>
-        <p>Rank: {data.rank}</p>
-        <p>Coins won: {data.coinsWon}</p>
+      {/* your numbers */}
+      <section className="stats__tiles" aria-label="Your summary">
+        <div className="stats__tile stats__tile--red">
+          <small>XP</small>
+          <b>{data.xp}</b>
+        </div>
+        <div className="stats__tile">
+          <small>Rank</small>
+          <b>{data.rank}</b>
+        </div>
+        <div className="stats__tile stats__tile--ink">
+          <small>Wins</small>
+          <b>{data.wins}</b>
+        </div>
       </section>
 
-      <section>
-        <h2>Recent Matches</h2>
+      <nav className="stats__actions" aria-label="Quick actions">
+        <Link className="hub__btn" to="/create-room">Create Room</Link>
+        <Link className="hub__btn" to="/lobby">Join Room</Link>
+        <Link className="hub__btn" to="/challenges">Practice Mode</Link>
+        <Link className="hub__btn hub__btn--white" to="/match-history">Match History</Link>
+      </nav>
+
+      <section className="hub__rooms">
+        <div className="hub__rooms-head">
+          <h2>Recent matches</h2>
+        </div>
 
         {data.recentMatches.length === 0 ? (
-          <p>No matches yet.</p>
+          <div className="hub__empty">
+            <b>No matches yet</b>
+            <p>Finish a game and it shows up here.</p>
+          </div>
         ) : (
-          data.recentMatches.map((match) => (
-            <div key={match.matchId}>
-              <p>{match.result}</p>
-              <p>Score: {match.score}</p>
-              <p>Coins: {match.coins}</p>
-              <p>
-                {match.endedAt &&
-                  new Date(match.endedAt).toLocaleDateString()}
-              </p>
-
-            </div>
-          ))
+          <ul className="hub__list">
+            {data.recentMatches.map((match) => (
+              <li key={match.matchId} className="stats__row stats__row--match">
+                <span className={`stats__result stats__result--${match.result === "Won" ? "won" : "lost"}`}>
+                  {match.result}
+                </span>
+                <span className="hub__code">{match.roomCode}</span>
+                <span className="stats__num"><small>Score</small>{match.score}</span>
+                <span className="stats__num"><small>Coins</small>{match.coins}</span>
+                <span className="stats__date">
+                  {match.endedAt && new Date(match.endedAt).toLocaleDateString()}
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
 
-      <section>
-        <h2>Active Games</h2>
+      <section className="hub__rooms">
+        <div className="hub__rooms-head">
+          <h2>Active games</h2>
+        </div>
 
         {data.activeGames.length === 0 ? (
-          <p>You are not in an active game.</p>
+          <div className="hub__empty">
+            <b>No active games</b>
+            <Link className="hub__btn" to="/lobby">Find a room</Link>
+          </div>
         ) : (
-          data.activeGames.map((game) => (
-            <div key={game._id}>
-              <p>Room: {game.roomCode}</p>
-              <p>Status: {game.status}</p>
-              <Link to={`/rooms/${game.roomCode}`}>Rejoin</Link>
-              
-
-            </div>
-          ))
+          <ul className="hub__list">
+            {data.activeGames.map((game) => (
+              <li key={game._id} className="stats__row stats__row--game">
+                <span className="hub__code">{game.code}</span>
+                <span className="hub__status">{game.status}</span>
+                <Link className="hub__btn" to={`/room/${game.code}`}>Rejoin</Link>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </main>

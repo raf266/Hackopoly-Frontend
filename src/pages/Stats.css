@@ -1,0 +1,227 @@
+/* Dashboard and Leaderboard: extra pieces on top of the lobby poster (Hub.css). */
+
+/* ---------- three big number tiles ---------- */
+.stats__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  max-width: 1240px;
+  margin: clamp(40px, 5vw, 64px) auto 0;
+  padding: 0 24px;
+}
+
+.stats__tile {
+  display: grid;
+  gap: 6px;
+  padding: 22px 26px 26px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  transform: rotate(-1.5deg);
+  container-type: inline-size; /* so the big value can size itself to the tile */
+}
+
+.stats__tile:nth-child(2) {
+  transform: rotate(1.5deg);
+}
+
+.stats__tile small {
+  font: 900 14px var(--heavy);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* shrinks with the tile so a long rank like BEGINNER is never cut off;
+   a rank of two words wraps onto a second line */
+.stats__tile b {
+  font: 900 min(64px, 16cqi)/1 var(--heavy);
+  text-transform: uppercase;
+}
+
+.stats__tile--red {
+  color: var(--paper);
+  background: var(--red);
+  border-color: var(--red);
+}
+
+.stats__tile--ink {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* ---------- quick action pills ---------- */
+.stats__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 40px auto 0;
+  padding: 0 24px;
+}
+
+.stats__actions .hub__btn,
+.hub__empty .hub__btn,
+.stats__row .hub__btn {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.stats__actions .hub__btn:hover {
+  transform: translateY(-2px);
+}
+
+.stats__actions .hub__btn--white {
+  border-color: var(--ink);
+}
+
+/* the dashboard has two red panels, a little closer together */
+.hub__rooms + .hub__rooms {
+  margin-top: 40px;
+}
+
+.stats__actions + .hub__rooms {
+  margin-top: 64px;
+}
+
+/* ---------- white rows inside the red panel ---------- */
+.hub ol.hub__list {
+  margin: 0;
+  padding: 0;
+}
+
+.stats__row {
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 18px;
+  transition: transform 0.15s;
+}
+
+.stats__row:hover {
+  transform: translateX(6px);
+}
+
+.stats__row--match {
+  grid-template-columns: 110px 140px repeat(2, minmax(0, 1fr)) auto;
+}
+
+.stats__row--game {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+/* the lobby hides room codes on small screens; here the code is the game's name */
+.hub .stats__row--game .hub__code {
+  display: block;
+}
+
+.stats__row--game .hub__btn {
+  justify-self: end;
+}
+
+.stats__row--rank {
+  grid-template-columns: 90px minmax(0, 1fr) 120px 100px;
+}
+
+.stats__result {
+  justify-self: start;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font: 900 15px var(--heavy);
+  text-transform: uppercase;
+}
+
+.stats__result--won {
+  color: var(--paper);
+  background: var(--red);
+}
+
+.stats__result--lost {
+  color: var(--ink);
+  border: 3px solid var(--ink);
+}
+
+.stats__num {
+  display: grid;
+  font: 900 22px/1.1 var(--heavy);
+}
+
+.stats__num small {
+  font: 700 12px Figtree, system-ui, sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.stats__date {
+  font-weight: 700;
+  opacity: 0.65;
+}
+
+/* leaderboard: position in pixel type, top three in red */
+.stats__pos {
+  font: 400 40px/1 var(--pixel);
+}
+
+.stats__row--top .stats__pos {
+  color: var(--red);
+}
+
+.stats__row .hub__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.stats__row .hub__name a:hover {
+  text-decoration: underline;
+}
+
+.stats__you {
+  margin-left: 10px;
+  padding: 2px 8px;
+  color: var(--paper);
+  background: var(--red);
+  border-radius: 999px;
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+/* your own row: black, so you spot yourself */
+.stats__row--you {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.stats__row--you.stats__row--top .stats__pos {
+  color: var(--red);
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 760px) {
+  .stats__tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .stats__row--match {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .stats__row--match .hub__code,
+  .stats__row--match .stats__date {
+    display: none;
+  }
+
+  .stats__row--rank {
+    grid-template-columns: 60px minmax(0, 1fr) auto auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats__row {
+    transition: none;
+  }
+}
