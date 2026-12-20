@@ -1,6 +1,52 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getLeaderboard } from "../services/profile";
+import SprayText from "../components/spray/SprayText";
+import TokenIcon from "../components/hackopoly/TokenIcon";
+import Logo from "../components/hackopoly/Logo";
+import { TOKEN_KEYS } from "../components/hackopoly/art";
+import "./rooms/Hub.css";
+import "./Leaderboard.css";
+
+// The leaderboard has no board tokens, so each place gets a sticker of its own
+const stickerFor = (position) => TOKEN_KEYS[(position - 1) % TOKEN_KEYS.length];
+
+function Crown() {
+  return (
+    <svg className="lb__crown" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" />
+    </svg>
+  );
+}
+
+function Name({ player }) {
+  return (
+    <>
+      <Link to={`/profile/${player.userId}`}>{player.username}</Link>
+      {player.isYou && <span className="lb__you">You</span>}
+    </>
+  );
+}
+
+// one of the top three: place, sticker in a ring, name, XP
+function Podium({ player }) {
+  if (!player) return <li className="lb__spot lb__spot--empty" aria-hidden="true" />;
+  const first = player.position === 1;
+  return (
+    <li className={`lb__spot lb__spot--${player.position}${player.isYou ? " lb__spot--you" : ""}`}>
+      <span className="lb__place">
+        <span className="sr-only">Place </span>#{player.position}
+      </span>
+      <span className="lb__ring">
+        {first && <Crown />}
+        <TokenIcon token={stickerFor(player.position)} className="lb__sticker" />
+      </span>
+      <b className="lb__spot-name"><Name player={player} /></b>
+      <span className="lb__spot-xp">{player.xp} XP</span>
+      <small className="lb__spot-wins">{player.wins} {player.wins === 1 ? "win" : "wins"} · {player.rank}</small>
+    </li>
+  );
+}
 
 function Leaderboard() {
   const [players, setPlayers] = useState([]);
@@ -23,36 +69,66 @@ function Leaderboard() {
       });
   }, []);
 
-  if (loading) return <p>Loading leaderboard...</p>;
-  if (error) return <p>{error}</p>;
+  const [first, second, third] = players;
+  const rest = players.slice(3);
 
   return (
-    <main className="leaderboard">
-      <h1>Leaderboard</h1>
+    <main className="hub lb">
+      <div className="hub__ticker" aria-hidden="true">
+        <div>{Array.from({ length: 6 }, (_, i) => <span key={i}>Top hackers • Most XP • Most wins • Own the network • </span>)}</div>
+      </div>
 
-      {players.length === 0 ? (
-        <p>No players found.</p>
+      {/* the title between two Hackopoly badges, boxed in red lines */}
+      <header className="lb__band">
+        <div className="lb__side" aria-hidden="true">
+          <Logo className="lb__logo" />
+        </div>
+        <div className="lb__middle">
+          <h1 className="lb__title" aria-label="Leaderboard">
+            <span className="lb__hit" aria-hidden="true">
+              L
+              <span className="lb__tag">
+                <SprayText word="H" color="#ff1a1a" rotate={-6} delay={200} />
+              </span>
+            </span>
+            <span aria-hidden="true">eaderboard</span>
+          </h1>
+        </div>
+        <div className="lb__side" aria-hidden="true">
+          <Logo className="lb__logo" />
+        </div>
+      </header>
+
+      {loading || error || players.length === 0 ? (
+        <p className="lb__message">
+          {error || (loading ? "Loading leaderboard..." : "No players yet")}
+        </p>
       ) : (
-        players.map((player) => (
-          <div
-            key={player.userId}
-            className={`player ${
-              player.position <= 3 ? "top-three" : ""
-            } ${player.isYou ? "you" : ""}`}
-          >
-            <strong>#{player.position}</strong>
+        <>
+          {/* the top three: second, first (raised), third */}
+          <ol className="lb__podium">
+            <Podium player={second} />
+            <Podium player={first} />
+            <Podium player={third} />
+          </ol>
 
-            <Link to={`/profile/${player.userId}`}>
-              {player.username}
-            </Link>
-
-            <span>Rank: {player.rank}</span>
-            <span>XP: {player.xp}</span>
-            <span>Wins: {player.wins}</span>
-
-            {player.isYou && <b>You</b>}
-          </div>
-        ))
+          {/* everyone else, as rounded rows */}
+          {rest.length > 0 && (
+            <ol className="lb__list" start={4}>
+              {rest.map((player) => (
+                <li key={player.userId} className={`lb__row${player.isYou ? " lb__row--you" : ""}`}>
+                  <span className="lb__pos">#{player.position}</span>
+                  <TokenIcon token={stickerFor(player.position)} className="lb__avatar" />
+                  <span className="lb__who">
+                    <b><Name player={player} /></b>
+                    <small>{player.rank} · {player.wins} {player.wins === 1 ? "win" : "wins"}</small>
+                  </span>
+                  <span className="lb__xp">{player.xp}<small>XP</small></span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
       )}
     </main>
   );

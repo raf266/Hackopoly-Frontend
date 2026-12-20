@@ -1,0 +1,332 @@
+/* Leaderboard: a black poster page. A band boxed in red lines with the title
+   between two Hackopoly badges, the top three on a podium
+   (second, first raised, third), then everyone else in rounded rows.
+   Built on Hub.css (ticker, colours). */
+.hub.lb {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* ---------- the title band ---------- */
+.lb__band {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 3fr) minmax(120px, 1fr);
+  border-bottom: 6px solid var(--red);
+}
+
+.lb__side {
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 2vw, 28px);
+}
+
+/* the Hackopoly badge on each side */
+.lb__logo {
+  display: block;
+  width: min(100%, 200px);
+}
+
+.lb__logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* the badge as red line art, like a neon sign */
+.lb__logo svg * {
+  filter: none !important;
+  fill: none !important;
+  stroke: var(--red) !important;
+  stroke-width: 2.4px !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* the lettering round the ring stays solid, outlined letters go muddy */
+.lb__logo svg :is(text, textPath, tspan) {
+  fill: var(--red) !important;
+  stroke: none !important;
+}
+
+.lb__middle {
+  display: grid;
+  place-items: center;
+  padding: 24px 12px;
+  border-left: 6px solid var(--red);
+  border-right: 6px solid var(--red);
+  container-type: inline-size; /* the title fits itself to this cell */
+}
+
+.hub h1.lb__title {
+  margin: 0;
+  color: var(--paper);
+  font: 900 min(130px, 10.5cqi)/1 var(--heavy);
+  letter-spacing: -0.01em;
+  text-shadow: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* the first letter, with a red H sprayed over it */
+.lb__hit {
+  position: relative;
+  display: inline-block;
+}
+
+.lb__tag {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  line-height: 0;
+  transform: translate(-50%, -32%);
+}
+
+.lb__tag .spray-text {
+  height: 1.45em;
+}
+
+.lb__message {
+  padding: 80px 24px;
+  font: 900 28px var(--heavy);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.lb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lb a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 0.08em;
+}
+
+.lb__you {
+  display: inline-block;
+  margin-left: 0.4em;
+  padding: 3px 8px;
+  color: var(--paper);
+  background: var(--red);
+  border-radius: 999px;
+  font: 900 11px var(--heavy);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+/* ---------- the podium ---------- */
+.hub .lb__podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(12px, 3vw, 40px);
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 56px 24px 64px;
+  list-style: none;
+}
+
+.lb__spot {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+}
+
+.lb__place {
+  font: 400 clamp(32px, 4vw, 48px)/1 var(--pixel);
+}
+
+.lb__spot--1 .lb__place {
+  color: var(--red);
+  font-size: clamp(44px, 5.4vw, 64px);
+  margin-bottom: clamp(10px, 2vw, 22px); /* room for the crown */
+}
+
+/* the sticker in a ring: white for 2nd and 3rd, red and bigger for 1st */
+.lb__ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 180px);
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+  background: #16161f;
+  border: 6px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px #ffffff14;
+}
+
+.lb__spot--1 .lb__ring {
+  width: min(100%, 250px);
+  border-color: var(--red);
+  box-shadow: 0 0 0 10px #ff1a1a2e, 0 0 60px #ff1a1a55;
+}
+
+.lb__sticker {
+  width: 62%;
+  aspect-ratio: 100 / 110;
+  transform: translateY(-4%) rotate(4deg);
+  transition: transform 0.25s;
+}
+
+.lb__spot:hover .lb__sticker {
+  transform: translateY(-10%) rotate(-4deg);
+}
+
+.lb__crown {
+  position: absolute;
+  top: -22%;
+  left: 50%;
+  width: 34%;
+  fill: #ffd400;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transform: translateX(-50%) rotate(-8deg);
+}
+
+.lb__spot-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font: 900 clamp(18px, 2.4vw, 28px)/1.1 var(--heavy);
+  text-transform: uppercase;
+}
+
+.lb__spot--1 .lb__spot-name {
+  font-size: clamp(22px, 3.2vw, 40px);
+}
+
+.lb__spot-xp {
+  padding: 4px 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 999px;
+  font: 900 15px var(--heavy);
+}
+
+.lb__spot--1 .lb__spot-xp {
+  color: var(--paper);
+  background: var(--red);
+}
+
+.lb__spot-wins {
+  font: 700 13px Figtree, system-ui, sans-serif;
+  opacity: 0.6;
+}
+
+/* ---------- everyone else ---------- */
+.hub .lb__list {
+  display: grid;
+  gap: 12px;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 24px;
+  list-style: none;
+}
+
+.lb__row {
+  display: grid;
+  grid-template-columns: 64px 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 26px 10px 18px;
+  background: #16161f;
+  border: 2px solid #2a2a36;
+  border-radius: 999px;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.lb__row:hover {
+  border-color: var(--red);
+  transform: translateX(6px);
+}
+
+.lb__row--you,
+.lb__row--you:hover {
+  background: #ff1a1a26;
+  border-color: var(--red);
+}
+
+.lb__pos {
+  color: var(--red);
+  font: 400 38px/1 var(--pixel);
+}
+
+/* small sticker in a white circle */
+.lb__avatar {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 5px;
+  background: var(--paper);
+  border-radius: 50%;
+}
+
+.lb__who b {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 900 20px/1.1 var(--heavy);
+  text-transform: uppercase;
+}
+
+.lb__who small {
+  display: block;
+  font: 700 13px Figtree, system-ui, sans-serif;
+  opacity: 0.6;
+}
+
+.lb__xp {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 900 26px/1 var(--heavy);
+}
+
+.lb__xp small {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 760px) {
+  .lb__band {
+    grid-template-columns: 1fr;
+  }
+
+  .lb__side {
+    display: none;
+  }
+
+  .lb__middle {
+    border: 0;
+  }
+
+  .lb__row {
+    grid-template-columns: 44px 44px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 8px 18px 8px 12px;
+  }
+
+  .lb__avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lb__spot-wins {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb__sticker,
+  .lb__row {
+    transition: none;
+  }
+}
