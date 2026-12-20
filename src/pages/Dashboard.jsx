@@ -69,8 +69,7 @@ function Dashboard() {
       <Ticker />
 
       <header className="hub__hero">
-        <h1 className="hub__big">{data.username}</h1>
-        <p className="hub__sub">Welcome back, hacker.</p>
+        <h1 className="hub__big">Dashboard</h1>
       </header>
 
       {/* your numbers */}
