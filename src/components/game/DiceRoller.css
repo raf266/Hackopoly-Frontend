@@ -1,52 +1,150 @@
+/* the dice roller, like a mobile game's spin button but in the site's loud style:
+   a big round lime button in a thick ink ring with a hard green shadow, then a
+   time bar and a pill saying what's happening */
 .dice-roller {
-  --dice-size: 80px;
-  --dice-color: #b2ec2f;
-  --dice-edge: #28925b;
-  --pip-color: #001c08;
+  --btn: 150px;
+  --dice-size: 66px;
+  --dice-color: #fff;
+  --dice-edge: #0a0f0c;
+  --pip-color: #0a0f0c;
+  --ink: #0a0f0c;
+  --lime: #b2ec2f;
+  --moss: #28925b;
+  --paint: #ff2e4d;
 
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: 12px;
+  font-family: Montserrat, "Arial Black", system-ui, sans-serif;
 }
 
-/* 3D space the cube sits in. It is also the roll button, so reset the button look */
+.dice-button-wrap {
+  position: relative;
+  width: var(--btn);
+  height: var(--btn);
+}
+
+.dice-button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  /* flat lime, a dashed ring inside like the board's card spot */
+  background: var(--lime);
+  border: 5px solid var(--ink);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 7px var(--lime), inset 0 0 0 9.5px var(--ink), 8px 8px 0 var(--moss);
+  cursor: default;
+  transition: transform 0.12s, box-shadow 0.12s, background 0.2s;
+}
+
+/* not your turn: pale, and the shadow flattens */
+.dice-button:disabled {
+  background: #e0fac0;
+  box-shadow: inset 0 0 0 7px #e0fac0, inset 0 0 0 9.5px var(--ink), 5px 5px 0 var(--moss);
+}
+
+/* your turn and you haven't rolled: it bounces, lifts on hover and pushes in when pressed */
+.dice-roller--ready .dice-button {
+  cursor: pointer;
+  animation: dice-button-pulse 1.4s ease-in-out infinite;
+}
+
+.dice-roller--ready .dice-button:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: inset 0 0 0 7px var(--lime), inset 0 0 0 9.5px var(--ink), 10px 10px 0 var(--moss);
+}
+
+.dice-roller--ready .dice-button:active {
+  transform: translate(5px, 5px);
+  box-shadow: inset 0 0 0 7px var(--lime), inset 0 0 0 9.5px var(--ink), 3px 3px 0 var(--moss);
+}
+
+.dice-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 6px;
+}
+
+/* 3D space the cube sits in */
 .dice-scene {
   display: block;
   position: relative;
   width: var(--dice-size);
-  height: calc(var(--dice-size) + 20px);
+  height: calc(var(--dice-size) + 16px);
   perspective: 600px;
-  transition: opacity 0.3s, transform 0.15s;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  color: inherit;
-  cursor: default;
 }
 
-.dice-scene:disabled {
-  opacity: 1; /* a disabled dice still shows the last roll clearly */
+.dice-button--empty .dice-scene {
+  opacity: 0.85;
 }
 
-/* your turn and you haven't rolled: show it's clickable */
-.dice-scene--ready {
-  cursor: pointer;
+/* the bar and the pill, under the button (or beside it, see GamePage.css) */
+.dice-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
-.dice-scene--ready:hover {
-  transform: translateY(-3px);
+/* the turn clock: a white track that empties, lime then red near the end */
+.dice-bar {
+  position: relative;
+  width: var(--bar, calc(var(--btn) + 50px));
+  height: 30px;
+  overflow: hidden;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--moss);
 }
 
-.dice-scene:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 6px;
-  border-radius: 12px;
+.dice-bar__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--lime);
+  border-right: 3px solid var(--ink);
+  transition: width 0.5s linear;
 }
 
-.dice-scene--empty {
-  opacity: 0.4;
+.dice-roller--warn .dice-bar__fill {
+  background: var(--paint);
+}
+
+.dice-bar__text {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font: 900 14px Montserrat, "Arial Black", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* what's happening, in an ink pill, lime when it's your go */
+.dice-pill {
+  max-width: calc(var(--btn) + 80px);
+  margin: 0;
+  padding: 5px 14px;
+  font: 900 12px Montserrat, "Arial Black", system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-align: center;
+  text-transform: uppercase;
+  color: #e0fac0;
+  background: var(--ink);
+  border: 3px solid #e0fac0;
+  border-radius: 999px;
+}
+
+.dice-roller--ready .dice-pill {
+  color: var(--ink);
+  background: var(--lime);
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--moss);
 }
 
 /* small wobble while waiting for the server */
@@ -124,54 +222,8 @@
   animation: dice-shadow 0.9s ease-out;
 }
 
-.dice-label {
-  margin: 0;
-  font-family: Oxanium, Figtree, sans-serif;
-  font-weight: 700;
-  color: #e0fac0;
-  min-height: 1.5em; /* keeps the button from jumping when the text changes */
-}
-
-/* End turn, under the dice */
-.dice-end {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.dice-end button {
-  min-height: 44px;
-  padding: 0 22px;
-  font: 700 18px Oxanium, Figtree, sans-serif;
-  color: #02180c;
-  background: #b2ec2f;
-  border: none;
-  border-radius: 8px;
-  box-shadow: 0 0 24px rgba(43, 251, 142, 0.35);
-  cursor: pointer;
-  transition: filter 0.2s, opacity 0.2s;
-}
-
-.dice-end button:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-
-.dice-end button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
-
-.dice-end button:disabled {
-  opacity: 0.4;
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-.dice-end__hint {
-  margin: 0;
-  font-size: 0.75rem;
-  color: #8fbfa6;
+@keyframes dice-button-pulse {
+  50% { scale: 1.04; }
 }
 
 @keyframes dice-wobble {
@@ -192,11 +244,12 @@
     animation: none;
   }
 
-  .dice-scene--ready:hover {
-    transform: none;
+  .dice-roller--ready .dice-button {
+    animation: none;
   }
 
-  .dice-end button {
+  .dice-button,
+  .dice-bar__fill {
     transition: none;
   }
 }
