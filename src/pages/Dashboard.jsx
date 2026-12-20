@@ -12,6 +12,32 @@ function Ticker() {
   );
 }
 
+// a number that rolls up from 0 to its value when the page opens
+// (shown straight away for people who turned on reduced motion)
+const COUNT_MS = 1100;
+function CountUp({ to }) {
+  const target = Number(to) || 0;
+  const [shown, setShown] = useState(() =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? target : 0
+  );
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame;
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min((now - start) / COUNT_MS, 1);
+      const eased = 1 - (1 - t) ** 3; // quick at first, slowing down at the end
+      setShown(Math.round(target * eased));
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+
+  return <span className="stats__count">{shown.toLocaleString()}</span>;
+}
+
 function Dashboard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -51,15 +77,16 @@ function Dashboard() {
       <section className="stats__tiles" aria-label="Your summary">
         <div className="stats__tile stats__tile--red">
           <small>XP</small>
-          <b>{data.xp}</b>
+          <b><CountUp to={data.xp} /></b>
         </div>
         <div className="stats__tile">
           <small>Rank</small>
-          <b>{data.rank}</b>
+          {/* the rank is a word, so it slides in instead of counting */}
+          <b className="stats__rank-in">{data.rank}</b>
         </div>
         <div className="stats__tile stats__tile--ink">
           <small>Wins</small>
-          <b>{data.wins}</b>
+          <b><CountUp to={data.wins} /></b>
         </div>
       </section>
 
