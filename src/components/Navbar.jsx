@@ -9,6 +9,9 @@ function Navbar({ user, handleLogout }) {
         {user
         ?
         (<>
+          <NavLink to='/lobby'>Lobby</NavLink>
+          <NavLink to='/challenges'>Challenges</NavLink>
+          <NavLink to='/leaderboard'>Leaderboard</NavLink>
           <NavLink to='/dashboard'>Dashboard</NavLink>
           <button className='btn-quiet' onClick={handleLogout}>Sign Out</button>
         </>) :

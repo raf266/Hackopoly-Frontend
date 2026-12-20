@@ -1,3 +1,8 @@
 /* token drawings (TokenIcon), used on the game page */
 .token-icon{display:inline-block;line-height:0}
 .token-icon svg{width:100%;height:100%;display:block;overflow:visible}
+
+/* the masked bandits (art.js MASK): every few seconds the eyes blink */
+.token-icon .hk-blink{transform-box:fill-box;transform-origin:center;animation:hk-blink 4.6s var(--hk-wait,0s) infinite}
+@keyframes hk-blink{0%,90%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}96%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.token-icon .hk-blink{animation:none}}
