@@ -55,7 +55,7 @@ function App() {
     <Route
         path="/profile/:id"
         element={
-          user ? <Profile /> : <Navigate to="/sign-in" />
+          user ? <Profile user={user} setUser={setUser} /> : <Navigate to="/sign-in" />
         }
       />
 <Route
