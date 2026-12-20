@@ -1,0 +1,27 @@
+/* The badge's flag waves from its pole, and its pupils slide smoothly after the mouse (Logo.jsx). */
+.logo .logo__flag {
+  transform-box: view-box;
+  transform-origin: 77px 89px; /* where the flag meets the pole */
+  animation: logo-wave 3.2s ease-in-out infinite;
+}
+
+@keyframes logo-wave {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  30% { transform: skewY(-3.5deg) scaleX(0.97); }
+  65% { transform: skewY(2.5deg) scaleX(0.99); }
+}
+
+.logo .logo__pupil {
+  transition: transform 0.12s ease-out;
+}
+
+/* no waving for people who turn animations off; the eyes still look, without the glide */
+@media (prefers-reduced-motion: reduce) {
+  .logo .logo__flag {
+    animation: none;
+  }
+
+  .logo .logo__pupil {
+    transition: none;
+  }
+}
