@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router'
 import Logo from './hackopoly/Logo.jsx'
+import UserMenu from './UserMenu.jsx'
 
 function Navbar({ user, handleLogout }) {
   return (
@@ -9,8 +10,10 @@ function Navbar({ user, handleLogout }) {
         {user
         ?
         (<>
-          <NavLink to='/dashboard'>Dashboard</NavLink>
-          <button className='btn-quiet' onClick={handleLogout}>Sign Out</button>
+          <NavLink to='/lobby'>Lobby</NavLink>
+          <NavLink to='/challenges'>Challenges</NavLink>
+          <NavLink to='/leaderboard'>Leaderboard</NavLink>
+          <UserMenu user={user} handleLogout={handleLogout} />
         </>) :
         (<>
           <NavLink to='/sign-up'>Sign Up</NavLink>

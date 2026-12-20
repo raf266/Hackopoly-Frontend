@@ -1,0 +1,155 @@
+/* Match history: the leaderboard's black poster page (band and ticker from
+   Leaderboard.css and Hub.css), with the games as dark rounded rows. */
+.mh__body {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 56px 24px 0;
+}
+
+/* the player's name on the left, three totals on the right */
+.mh__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 28px;
+}
+
+.hub .mh__head h2 {
+  color: var(--paper);
+  font: 900 clamp(36px, 5vw, 64px)/0.95 var(--heavy);
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.hub .mh__totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+}
+
+.mh__totals li {
+  padding: 6px 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 999px;
+  font: 900 13px var(--heavy);
+  text-transform: uppercase;
+}
+
+.mh__totals b {
+  font-size: 18px;
+}
+
+.mh__totals .mh__total--won {
+  color: var(--paper);
+  background: var(--red);
+}
+
+/* ---------- the games ---------- */
+.hub .mh__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 12px;
+  list-style: none;
+}
+
+.mh__row {
+  display: grid;
+  grid-template-columns: 110px 130px repeat(2, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 26px 12px 16px;
+  background: #16161f;
+  border: 2px solid #2a2a36;
+  border-radius: 999px;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.mh__row:hover {
+  border-color: var(--red);
+  transform: translateX(6px);
+}
+
+.mh__result {
+  justify-self: start;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font: 900 15px var(--heavy);
+  text-transform: uppercase;
+}
+
+.mh__result--won {
+  color: var(--paper);
+  background: var(--red);
+}
+
+.mh__result--lost {
+  color: var(--paper);
+  border: 3px solid var(--paper);
+}
+
+/* room code on a white plate in pixel type */
+.mh__code {
+  justify-self: start;
+  padding: 2px 10px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 26px/1 var(--pixel);
+  letter-spacing: 0.08em;
+}
+
+.mh__num {
+  display: grid;
+  font: 900 22px/1.1 var(--heavy);
+}
+
+.mh__num small {
+  font: 700 12px Figtree, system-ui, sans-serif;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.mh__date {
+  font-weight: 700;
+  opacity: 0.65;
+}
+
+.mh__empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  background: #16161f;
+  border: 2px dashed #2a2a36;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.mh__empty b {
+  font: 900 26px var(--heavy);
+  text-transform: uppercase;
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 760px) {
+  .mh__row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    border-radius: 24px;
+  }
+
+  .mh__code,
+  .mh__date {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mh__row {
+    transition: none;
+  }
+}

@@ -470,9 +470,12 @@
   color: var(--g-pale);
 }
 
+/* six to a row, the last row centred (twelve deeds: two rows of six) */
 .deeds {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  --cols: 6;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 22px;
   max-width: 1200px;
   margin: 48px auto 48px;
@@ -480,6 +483,8 @@
 }
 
 .deeds li {
+  width: calc((100% - (var(--cols) - 1) * 22px) / var(--cols));
+  container-type: inline-size; /* so a long name like HEADQUARTERS fits the card */
   background: var(--paper);
   color: var(--ink);
   border: 4px solid var(--paper);
@@ -513,7 +518,7 @@
 }
 
 .deeds header b {
-  font: 900 17px/1.05 var(--heavy);
+  font: 900 min(17px, 8.6cqi)/1.05 var(--heavy);
   text-transform: uppercase;
 }
 
@@ -651,7 +656,7 @@
 /* ---------- smaller screens ---------- */
 @media (max-width: 1000px) {
   .deeds {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --cols: 3;
   }
 
   .hq {
@@ -690,7 +695,7 @@
   }
 
   .deeds {
-    grid-template-columns: 1fr;
+    --cols: 1;
   }
 }
 

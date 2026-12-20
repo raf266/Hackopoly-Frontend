@@ -403,19 +403,3 @@ body .popup-arrow {
   text-transform: uppercase;
   box-shadow: 3px 3px 0 #0a0f0c;
 }
-
-/* ---------- the Dashboard stays unstyled, like the start of the project ---------- */
-body:has(.plain-page) {
-  background: #fff;
-}
-
-.plain-page {
-  color: #000;
-  font-family: "Times New Roman", serif;
-  font-size: 16px;
-  line-height: normal;
-}
-
-.plain-page h1 {
-  all: revert;
-}

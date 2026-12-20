@@ -1,0 +1,230 @@
+/* navbar profile pill + dropdown, in the loud ink/lime style */
+.user-menu {
+  position: relative;
+  flex: none;
+}
+
+/* the pill in the navbar */
+.nav--loud .nav__links .user-menu__trigger,
+.user-menu__trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px 4px 4px;
+  border: 3px solid #0a0f0c;
+  border-radius: 999px;
+  background: #fff;
+  color: #0a0f0c;
+  font: 900 14px Montserrat, var(--display);
+  text-transform: none;
+  box-shadow: 3px 3px 0 #0a0f0c;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s;
+}
+
+.user-menu__trigger:hover,
+.user-menu__trigger[aria-expanded='true'] {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 #0a0f0c;
+}
+
+.user-menu__avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #0a0f0c;
+  border-radius: 50%;
+  font: 900 13px Montserrat, var(--display);
+  letter-spacing: .02em;
+  flex: none;
+}
+
+.user-menu__avatar--big {
+  width: 46px;
+  height: 46px;
+  font-size: 16px;
+  border-width: 3px;
+}
+
+.user-menu__who {
+  display: grid;
+  text-align: left;
+  line-height: 1.1;
+  max-width: 140px;
+}
+
+.user-menu__who b,
+.user-menu__who small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu__who small {
+  font: 700 11px Montserrat, var(--display);
+  color: #28925b;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.user-menu__chevron {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate .15s;
+}
+
+.user-menu__trigger[aria-expanded='true'] .user-menu__chevron {
+  rotate: 180deg;
+}
+
+/* the dropdown card */
+.user-menu__card {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 50;
+  width: 260px;
+  padding: 8px;
+  border: 4px solid #0a0f0c;
+  border-radius: 16px;
+  background: #fffdf3;
+  color: #0a0f0c;
+  box-shadow: 6px 6px 0 #0a0f0c;
+  animation: user-menu-in .14s ease-out;
+}
+
+@keyframes user-menu-in {
+  from { opacity: 0; translate: 0 -6px; }
+}
+
+.user-menu__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+}
+
+.user-menu__head div {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.user-menu__head b {
+  font: 900 16px Montserrat, var(--display);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-menu__head small {
+  font: 600 12px Montserrat, var(--display);
+  color: #4b5a50;
+}
+
+.user-menu__head small:first-of-type {
+  color: #28925b;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.user-menu__card hr {
+  margin: 6px 4px;
+  border: 0;
+  border-top: 2px dashed #0a0f0c33;
+}
+
+/* menu rows: override the loud nav link look */
+.nav--loud .nav__links .user-menu__card a,
+.nav--loud .nav__links .user-menu__card button,
+.user-menu__card a,
+.user-menu__card button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  color: #0a0f0c;
+  font: 800 14px Montserrat, var(--display);
+  text-transform: none;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav--loud .nav__links .user-menu__card a:hover,
+.nav--loud .nav__links .user-menu__card a:focus-visible,
+.user-menu__card a:hover {
+  background: #e0fac0;
+  color: #0a0f0c;
+}
+
+.nav--loud .nav__links .user-menu__card .user-menu__signout {
+  color: #d83a2e;
+}
+
+.nav--loud .nav__links .user-menu__card .user-menu__signout:hover,
+.nav--loud .nav__links .user-menu__card .user-menu__signout:focus-visible {
+  background: #ffe1dc;
+}
+
+.user-menu__signout svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* small screens: just the avatar in the bar, logo without the word,
+   tighter links, so everything fits on a phone */
+@media (max-width: 800px) {
+  .user-menu__who,
+  .user-menu__chevron {
+    display: none;
+  }
+
+  .nav--loud .nav__links .user-menu__trigger {
+    padding: 3px;
+  }
+
+  .nav--loud .nav__brand {
+    font-size: 0;
+    gap: 0;
+  }
+
+  .nav--loud .nav__logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .nav--loud .nav__links {
+    gap: 2px;
+  }
+
+  .nav--loud .nav__links a {
+    padding: 6px 7px;
+    font-size: 11px;
+  }
+
+  /* pinned to the screen edge so it never hangs off the side */
+  .user-menu__card {
+    position: fixed;
+    top: 74px;
+    right: 10px;
+  }
+}

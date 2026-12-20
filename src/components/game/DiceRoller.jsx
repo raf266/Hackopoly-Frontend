@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useGame } from "../../context/GameContext";
-import TurnTimer from "./TurnTimer";
+import useTurnTimer, { WARN_SECONDS } from "./useTurnTimer";
 import "./DiceRoller.css";
 
 const ROLL_MS = 900; 
@@ -38,12 +38,11 @@ function Face({ value }) {
 export default function DiceRoller() {
   const {
     canRoll, rollDice, lastRoll, room, players,
-    isMyTurn, canEndTurn, endTurn, hasMyOpenChallenge,
   } = useGame();
   const [waiting, setWaiting] = useState(false);
-  const [ending, setEnding] = useState(false); // End turn clicked, server hasn't answered yet
   const [doneFor, setDoneFor] = useState(null); 
   const [spins, setSpins] = useState(0); 
+  const timer = useTurnTimer();
   const seenRoll = useRef(null);
 
   useEffect(() => {
@@ -60,19 +59,6 @@ export default function DiceRoller() {
     setWaiting(false);
   }
 
-  async function handleEndTurn() {
-    setEnding(true);
-    await endTurn(); // errors are shown by the game page
-    setEnding(false);
-  }
-
-  // why End turn is greyed out
-  let endHint = "";
-  if (isMyTurn && !canEndTurn) {
-    if (!room?.turnRolled) endHint = "Roll the dice first";
-    else if (hasMyOpenChallenge) endHint = "Solve or give up the challenge first";
-  }
-
   const tumbling = Boolean(lastRoll && doneFor !== lastRoll);
   const spinning = waiting || tumbling;
   const result = lastRoll?.roll ?? room?.lastRoll ?? null;
@@ -85,41 +71,57 @@ export default function DiceRoller() {
     transitionDuration: reducedMotion() ? "0ms" : `${ROLL_MS}ms`,
   };
 
-  let label = canRoll ? "Click the dice to roll" : "";
+  let label = canRoll ? "Tap to roll!" : "";
   if (spinning) label = "Rolling...";
   else if (result) label = `${roller ? `${roller.user.username} rolled` : "Rolled"} a ${result}`;
 
+  // the pill under the bar: what just happened, or whose turn it is
+  const status = label || timer?.text || "";
+  const ready = canRoll && !waiting;
+
   return (
-    <div className="dice-roller">
-      <button
-        type="button"
-        className={`dice-scene${!result && !spinning ? " dice-scene--empty" : ""}${canRoll && !waiting ? " dice-scene--ready" : ""}`}
-        onClick={handleRoll}
-        disabled={!canRoll || waiting}
-        aria-label={canRoll ? "Roll the dice" : "Dice"}
-      >
-        <span className={`dice-shake${waiting ? " dice-shake--on" : ""}`}>
-          <span className="dice-cube" style={cubeStyle}>
-            {[1, 2, 3, 4, 5, 6].map((v) => (
-              <Face key={v} value={v} />
-            ))}
+    <div className={`dice-roller${ready ? " dice-roller--ready" : ""}${timer?.warn ? " dice-roller--warn" : ""}`}>
+      {/* a big round roll button with the die inside, like a game's spin button */}
+      <div className="dice-button-wrap">
+        <button
+          type="button"
+          className={`dice-button${!result && !spinning ? " dice-button--empty" : ""}`}
+          onClick={handleRoll}
+          disabled={!canRoll || waiting}
+          aria-label={canRoll ? "Roll the dice" : "Dice"}
+        >
+          <span className="dice-scene">
+            <span className={`dice-shake${waiting ? " dice-shake--on" : ""}`}>
+              <span className="dice-cube" style={cubeStyle}>
+                {[1, 2, 3, 4, 5, 6].map((v) => (
+                  <Face key={v} value={v} />
+                ))}
+              </span>
+            </span>
+            <span className={`dice-shadow${tumbling ? " dice-shadow--bounce" : ""}`} />
           </span>
-        </span>
-        <span className={`dice-shadow${tumbling ? " dice-shadow--bounce" : ""}`} />
-      </button>
+        </button>
+      </div>
 
-      <p className="dice-label" aria-live="polite">{label}</p>
+      {/* the turn clock as a bar that empties, and what's happening */}
+      <div className="dice-info" aria-hidden="true">
+        {timer && (
+          <div className="dice-bar">
+            <span className="dice-bar__fill" style={{ width: `${timer.fraction * 100}%` }} />
+            <span className="dice-bar__text">⚡ {timer.clock}</span>
+          </div>
+        )}
+        {status && <p className="dice-pill">{status}</p>}
+      </div>
 
-      <TurnTimer />
+      {/* the bar and pill are drawn for the eyes; screen readers get the words here */}
+      <p className="sr-only" aria-live="polite">{label}</p>
+      <p className="sr-only" aria-live="polite">
+        {timer?.mine && timer.warn && timer.left > 0 ? `${WARN_SECONDS} seconds left in your turn` : ""}
+      </p>
 
-      {isMyTurn && room?.status === "active" && (
-        <div className="dice-end">
-          <button type="button" onClick={handleEndTurn} disabled={!canEndTurn || ending}>
-            {ending ? "Ending..." : "End turn"}
-          </button>
-          {endHint && <p className="dice-end__hint">{endHint}</p>}
-        </div>
-      )}
+      {/* no End turn button: the server ends the turn once the flag is solved,
+          given up or runs out, or right after a landing with nothing to solve */}
     </div>
   );
 }

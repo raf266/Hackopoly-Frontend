@@ -5,22 +5,16 @@ import TokenIcon from '../components/hackopoly/TokenIcon'
 import SprayText from '../components/spray/SprayText'
 import ScrollType from '../components/scrolltype/ScrollType'
 import { boardMarkup } from '../components/hackopoly/art'
+import { DEED_BANDS } from '../components/hackopoly/bands'
+import { BOARD_LAYOUT } from '../components/game/boardLayout'
+import { TERRITORIES } from '../components/hackopoly/territories'
 import './Homepage.css'
 
 // same as the backend seed; replaced by GET /territories when the server answers
-const SEED = [
-  { name: 'Email Server', category: 'Phishing Analysis', value: 200 },
-  { name: 'Web Server', category: 'Web Security', value: 250 },
-  { name: 'Workstation', category: 'Digital Forensics', value: 250 },
-  { name: 'Database', category: 'Cryptography', value: 300 },
-  { name: 'Dark Market', category: 'OSINT', value: 300 },
-  { name: 'Firewall', category: 'Networking', value: 350 },
-  { name: 'Cloud Server', category: 'Cloud Security', value: 400 },
-  { name: 'Security Operations Center', category: 'Log Analysis', value: 500 },
-  { name: 'Data Center', category: 'Mixed', value: 750 },
-  { name: 'Headquarters', category: 'Advanced CTF', value: 1000 },
-]
-const BAND = ['#e0353d', '#1f6fe0', '#f08a1c', '#7b3fe4', '#13a05a', '#d9408f', '#00a6b8', '#c9a50e', '#e0353d', '#0a0f0c']
+const SEED = TERRITORIES
+
+// the deeds in the order you meet them going round the board from GO, cheapest first
+const BOARD_ORDER = BOARD_LAYOUT.filter((s) => s.type === 'territory').map((s) => s.territory)
 
 // the tokens, each saying something they shouldn't
 const PANELS = [
@@ -34,7 +28,7 @@ const PANELS = [
 // the story at the end of the black section, written out by the scroll (an empty line starts a new paragraph)
 const STORY = `Nobody remembers who left the ports open. The logs don't say. The admins aren't answering.
 
-What we do know: ten servers sit on this board, wide open, and every one of them hides a flag.
+What we do know: twelve servers sit on this board, wide open, and every one of them hides a flag.
 
 Roll the dice. Land on a server. Crack its challenge before the clock hits zero and it's yours. The richest network when the last round ends wins.`
 
@@ -160,8 +154,7 @@ function Homepage({ user }) {
   useEffect(() => {
     api.get('/territories')
       .then((res) => {
-        const list = [...res.data].sort((a, b) => a.boardIndex - b.boardIndex)
-        if (list.length === 10) setTerritories(list)
+        if (res.data.length === SEED.length) setTerritories(res.data)
       })
       .catch(() => {}) // keep the seed list
   }, [])
@@ -205,7 +198,7 @@ function Homepage({ user }) {
         <div className="story__window" aria-hidden="true">
           <svg viewBox="0 0 1120 760" dangerouslySetInnerHTML={{ __html: boardMarkup([], { room: false, seats: false, owned: OWNED }) }} />
         </div>
-        <h2 className="shout">Ten servers.<br />Zero defences.</h2>
+        <h2 className="shout">Twelve servers.<br />Zero defences.</h2>
 
         <FilmStrip />
 
@@ -234,17 +227,20 @@ function Homepage({ user }) {
       <section className="board-list">
         <p className="kicker">Welcome to the</p>
         <h2 className="shout"><Sprayed word="board" spray="loot" /></h2>
-        <p className="board-list__sub">Ten servers. The more one is worth, the harder its flag.</p>
+        <p className="board-list__sub">Twelve servers. The more one is worth, the harder its flag.</p>
         <ol className="deeds">
-          {territories.map((t, i) => (
-            <li key={t.name} className={i === 9 ? 'deeds__boss' : ''} style={{ '--band': BAND[i] }}>
-              <header><span>#{i}</span><b>{t.name}</b></header>
-              <dl>
-                <dt>Challenge</dt><dd>{t.category}</dd>
-                <dt>Worth</dt><dd>{t.value} coins</dd>
-              </dl>
-            </li>
-          ))}
+          {BOARD_ORDER.map((n, i) => {
+            const t = territories.find((x) => x.boardIndex === n) ?? SEED[n]
+            return (
+              <li key={n} className={n === 9 ? 'deeds__boss' : ''} style={{ '--band': DEED_BANDS[n] }}>
+                <header><span>#{i + 1}</span><b>{t.name}</b></header>
+                <dl>
+                  <dt>Challenge</dt><dd>{t.category}</dd>
+                  <dt>Worth</dt><dd>{t.value} coins</dd>
+                </dl>
+              </li>
+            )
+          })}
         </ol>
         <Link className="pill" to={play}>{user ? 'Enter the lobby' : 'Claim your first server'}</Link>
       </section>

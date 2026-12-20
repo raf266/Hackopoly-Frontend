@@ -22,3 +22,17 @@ export async function getMatchHistory(userId) {
 }
 
 
+
+// edit your own username / avatar; the server sends a new sign-in token
+export async function updateProfile(changes) {
+  const response = await api.put("/profile", changes);
+  if (response.data.accessToken) {
+    localStorage.setItem("token", response.data.accessToken);
+  }
+  return response.data.user;
+}
+
+export async function changePassword(currentPassword, newPassword) {
+  const response = await api.put("/profile/password", { currentPassword, newPassword });
+  return response.data;
+}

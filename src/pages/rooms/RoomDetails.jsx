@@ -16,6 +16,7 @@ const MIN_PLAYERS = 2;
 const STATUS = {
     waiting: 'Waiting for players',
     active: 'In game',
+    suddenDeath: 'Sudden Death',
     finished: 'Finished',
 };
 
@@ -68,7 +69,8 @@ function RoomDetails({ user }) {
     }, [code, user._id]);
 
     useEffect(() => {
-        if (isPlayer && (room?.status === 'active' || room?.status === 'finished')) {
+        // the game has started (Sudden Death is its tie-breaker at the end)
+        if (isPlayer && ['active', 'suddenDeath', 'finished'].includes(room?.status)) {
             navigate(`/game/${room.code}`);
         }
     }, [isPlayer, room?.status, room?.code, navigate]);

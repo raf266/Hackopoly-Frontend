@@ -1,7 +1,19 @@
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import socket, { connectSocket } from "../socket/socket";
 import api from "../services/api";
+import {
+  BOARD_LAYOUT,
+  QUARANTINE_SQUARE,
+} from "../components/game/boardLayout";
+import { TERRITORIES } from "../components/hackopoly/territories";
 
 const GameContext = createContext(null);
 
@@ -14,7 +26,11 @@ export function GameProvider({ code, user, children }) {
   const [challenge, setChallenge] = useState(null);
   const [winners, setWinners] = useState(null);
   const [online, setOnline] = useState({});
+  const [notice, setNotice] = useState(null);
+  const [alertCard, setAlertCard] = useState(null);
   const [error, setError] = useState("");
+
+  const dismissAlertCard = useCallback(() => setAlertCard(null), []);
 
   const upperCode = String(code).toUpperCase();
 
@@ -30,12 +46,16 @@ export function GameProvider({ code, user, children }) {
 
     function join() {
       socket.emit("game:join", { code: upperCode }, (res) => {
-        if (!res?.ok) return setError(res?.error || "Could not join the game");
+        if (!res?.ok) {
+          return setError(res?.error || "Could not join the game");
+        }
 
         const here = (res.online || []).map(idOf);
 
         setOnline((o) => ({
-          ...Object.fromEntries(Object.keys(o).map((id) => [id, false])),
+          ...Object.fromEntries(
+            Object.keys(o).map((id) => [id, false])
+          ),
           ...Object.fromEntries(here.map((id) => [id, true])),
         }));
       });
@@ -55,16 +75,48 @@ export function GameProvider({ code, user, children }) {
       }
     }
 
-    const onRolled = (data) => setLastRoll(data);
+    const onRolled = (data) => {
+      setLastRoll(data);
+
+      if (data.startBonus) {
+        setNotice({
+          userId: data.userId,
+          text: `passed GO: +${data.startBonus} coins`,
+        });
+      }
+    };
+
+    const onAlert = ({ userId, card }) => {
+      setNotice({
+        userId,
+        text: `drew a Security Alert. ${card.title}: ${card.text}`,
+      });
+
+      setAlertCard({ ...card, userId, id: Date.now() });
+    };
+
+    const onQuarantined = ({ userId }) =>
+      setNotice({
+        userId,
+        text: "was breached! Straight to Quarantine, and misses the next turn.",
+      });
+
     const onChanged = () => setLastRoll(null);
-    const onOver = ({ winners }) => setWinners((winners || []).map(idOf));
-    const onOnline = ({ userId }) => setOnline((o) => ({ ...o, [idOf(userId)]: true }));
-    const onOffline = ({ userId }) => setOnline((o) => ({ ...o, [idOf(userId)]: false }));
+    const onOver = ({ winners }) =>
+      setWinners((winners || []).map(idOf));
+
+    const onOnline = ({ userId }) =>
+      setOnline((o) => ({ ...o, [idOf(userId)]: true }));
+
+    const onOffline = ({ userId }) =>
+      setOnline((o) => ({ ...o, [idOf(userId)]: false }));
+
     const onChallengeOpen = (data) => setChallenge(data);
-};
 
     const onGaveUp = ({ userId }) => {
-      if (idOf(userId) === idOf(user._id)) setChallenge(null);
+      if (idOf(userId) === idOf(user._id)) {
+        setChallenge(null);
+      }
     };
 
     join();
@@ -78,6 +130,8 @@ export function GameProvider({ code, user, children }) {
     socket.on("player:offline", onOffline);
     socket.on("challenge:open", onChallengeOpen);
     socket.on("challenge:gaveUp", onGaveUp);
+    socket.on("event:triggered", onAlert);
+    socket.on("player:quarantined", onQuarantined);
 
     return () => {
       socket.emit("game:leave");
@@ -90,6 +144,8 @@ export function GameProvider({ code, user, children }) {
       socket.off("player:offline", onOffline);
       socket.off("challenge:open", onChallengeOpen);
       socket.off("challenge:gaveUp", onGaveUp);
+      socket.off("event:triggered", onAlert);
+      socket.off("player:quarantined", onQuarantined);
     };
   }, [upperCode, user._id]);
 
@@ -98,35 +154,65 @@ export function GameProvider({ code, user, children }) {
 
     const myId = idOf(user._id);
 
-    const players = [...room.players].sort((a, b) => a.turnOrder - b.turnOrder);
-    const myPlayer = players.find((p) => idOf(p.user) === myId) || null;
-    const currentPlayer = players.find((p) => p.turnOrder === room.currentTurn) || null;
-    const isMyTurn = room.status === "active" && idOf(currentPlayer?.user) === myId;
+    const players = [...room.players].sort(
+      (a, b) => a.turnOrder - b.turnOrder
+    );
+
+    const myPlayer =
+      players.find((p) => idOf(p.user) === myId) || null;
+
+    const currentPlayer =
+      players.find((p) => p.turnOrder === room.currentTurn) || null;
+
+    const isMyTurn =
+      room.status === "active" &&
+      idOf(currentPlayer?.user) === myId;
+
     const isHost = idOf(room.host) === myId;
 
-    const infoById = Object.fromEntries(territoryInfo.map((t) => [idOf(t), t]));
-    const usernameById = Object.fromEntries(players.map((p) => [idOf(p.user), p.user?.username]));
+    const infoByNumber = Object.fromEntries(
+      territoryInfo.map((t) => [t.boardIndex, t])
+    );
 
-    const board = room.territories
-      .map((state) => {
-        const info = infoById[idOf(state.territoryId)] || {};
+    const usernameById = Object.fromEntries(
+      players.map((p) => [idOf(p.user), p.user?.username])
+    );
 
-        return {
-          ...info,
-          ...state,
-          ownerName: state.owner ? usernameById[idOf(state.owner)] : null,
-          isMine: Boolean(state.owner) && idOf(state.owner) === myId,
-          playersHere: players.filter((p) => p.position === info.boardIndex),
-        };
-      })
-      .sort((a, b) => (a.boardIndex ?? 0) - (b.boardIndex ?? 0));
+    const board = BOARD_LAYOUT.map((layout, square) => {
+      const here = players.filter((p) => p.position === square);
+
+      const base = {
+        ...layout,
+        square,
+        playersHere: here,
+      };
+
+      if (layout.type !== "territory") return base;
+
+      const state = room.territories[layout.territory] || {};
+
+      return {
+        ...TERRITORIES[layout.territory],
+        ...infoByNumber[layout.territory],
+        ...state,
+        ...base,
+        ownerName: state.owner
+          ? usernameById[idOf(state.owner)]
+          : null,
+        isMine:
+          Boolean(state.owner) &&
+          idOf(state.owner) === myId,
+      };
+    });
+
+    const isQuarantined = (p) =>
+      p.position === QUARANTINE_SQUARE && p.skipNextTurn;
 
     const pending = room.pendingChallenge;
     const hasOpenChallenge = Boolean(pending?.challengeId);
-    const hasMyOpenChallenge = hasOpenChallenge && idOf(pending.player) === myId;
 
-    const challengeBlocksEnd =
-      hasOpenChallenge && (!pending.expiresAt || new Date(pending.expiresAt) > new Date());
+    const hasMyOpenChallenge =
+      hasOpenChallenge && idOf(pending.player) === myId;
 
     return {
       players,
@@ -135,10 +221,10 @@ export function GameProvider({ code, user, children }) {
       isMyTurn,
       isHost,
       board,
+      isQuarantined,
       hasOpenChallenge,
       hasMyOpenChallenge,
       canRoll: isMyTurn && !room.turnRolled,
-      canEndTurn: isMyTurn && room.turnRolled && !challengeBlocksEnd,
     };
   }, [room, territoryInfo, user._id]);
 
@@ -146,24 +232,27 @@ export function GameProvider({ code, user, children }) {
     (event, data = {}) =>
       new Promise((resolve) => {
         socket.emit(event, data, (res) => {
-          if (!res?.ok) setError(res?.error || "Something went wrong");
-          else setError("");
+          if (!res?.ok) {
+            setError(res?.error || "Something went wrong");
+          } else {
+            setError("");
+          }
+
           resolve(res);
         });
       }),
     []
   );
 
-  // Listen for the actual challenge result event.
-  // The backend does not send a socket acknowledgement for challenge:submit.
+  // The backend sends challenge:result rather than a socket acknowledgement.
   const submitFlag = useCallback(
     (flag) =>
       new Promise((resolve) => {
-      const challengeId =
-  challenge?.challenge?._id ||
-  challenge?.challenge?.id ||
-  challenge?.challengeId ||
-  room?.pendingChallenge?.challengeId;
+        const challengeId =
+          challenge?.challenge?._id ||
+          challenge?.challenge?.id ||
+          challenge?.challengeId ||
+          room?.pendingChallenge?.challengeId;
 
         if (!challengeId) {
           resolve({
@@ -175,7 +264,9 @@ export function GameProvider({ code, user, children }) {
         }
 
         const handleResult = (result) => {
-          if (String(result.challengeId) !== String(challengeId)) return;
+          if (String(result.challengeId) !== String(challengeId)) {
+            return;
+          }
 
           socket.off("challenge:result", handleResult);
 
@@ -200,7 +291,6 @@ export function GameProvider({ code, user, children }) {
     () => ({
       startGame: () => send("game:start"),
       rollDice: () => send("turn:roll"),
-      endTurn: () => send("turn:end"),
       giveUpChallenge: () => send("challenge:giveUp"),
       submitFlag,
       clearError: () => setError(""),
@@ -215,6 +305,9 @@ export function GameProvider({ code, user, children }) {
     lastRoll,
     challenge,
     winners,
+    notice,
+    alertCard,
+    dismissAlertCard,
     online,
     error,
     loading: !room,
@@ -222,7 +315,11 @@ export function GameProvider({ code, user, children }) {
     ...actions,
   };
 
-  return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
+  return (
+    <GameContext.Provider value={value}>
+      {children}
+    </GameContext.Provider>
+  );
 }
 
 export function useGame() {

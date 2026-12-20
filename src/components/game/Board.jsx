@@ -1,89 +1,156 @@
 import { useGame } from "../../context/GameContext";
 import { ico, tokenOf } from "../hackopoly/art";
+import { DEED_BANDS } from "../hackopoly/bands";
+import TileSticker from "./TileSticker";
+import AlertCard, { AlertCardBack } from "./AlertCard";
 import "./Board.css";
 
 const idOf = (value) => String(value?._id ?? value ?? "");
 
-// 10 squares go round the edge of a 4×3 grid, clockwise from the top-left corner:
-//   0 1 2 3
-//   9 · · 4
-//   8 7 6 5
-function gridSpot(index) {
-  if (index <= 3) return { row: 1, col: index + 1 }; // top row, left → right
-  if (index === 4) return { row: 2, col: 4 }; // right side
-  if (index <= 8) return { row: 3, col: 9 - index }; // bottom row, right → left
-  return { row: 2, col: 1 }; // left side (9)
+// 16 squares go round the edge of a 5×5 grid, clockwise from GO in the top-left corner:
+//    0  1  2  3  4
+//   15  ·  ·  ·  5
+//   14  ·  ·  ·  6
+//   13  ·  ·  ·  7
+//   12 11 10  9  8
+// side says which edge the square is on, so a territory's colour bar faces the middle
+function gridSpot(square) {
+  if (square <= 4) return { row: 1, col: square + 1, side: "top" };
+  if (square <= 8) return { row: square - 3, col: 5, side: "right" };
+  if (square <= 12) return { row: 5, col: 13 - square, side: "bottom" };
+  return { row: 17 - square, col: 1, side: "left" };
 }
 
-export default function Board({ children }) {
-  const { board, players, currentPlayer } = useGame();
+const CORNERS = [0, 4, 8, 12];
+
+// the squares that are not territories
+const SPECIAL = {
+  start: { name: "GO", note: "+100 coins as you pass" },
+  quarantine: { name: "Quarantine", note: "Just visiting" },
+  event: { name: "Security Alert", note: "Draw an event" },
+  goToQuarantine: { name: "Breach!", note: "Go to Quarantine" },
+};
+
+export default function Board() {
+  const { board, players, currentPlayer, isQuarantined } = useGame();
   if (!board || !players) return null;
 
   const currentId = idOf(currentPlayer?.user);
 
+  // the players standing on a square; anyone serving a Quarantine sits behind bars
+  const tokens = (here) =>
+    here.length > 0 && (
+      <span className="tile__tokens">
+        {here.map((p) => {
+          const id = idOf(p.user);
+          const jailed = isQuarantined(p);
+          return (
+            <span
+              key={id}
+              className={`token${id === currentId ? " token--current" : ""}${jailed ? " token--quarantined" : ""}`}
+              title={jailed ? `${p.user?.username} (in quarantine)` : p.user?.username}
+              dangerouslySetInnerHTML={{ __html: ico(tokenOf(p)) }}
+            />
+          );
+        })}
+      </span>
+    );
+
+  const whoIsHere = (here) =>
+    here.length > 0 &&
+    `here: ${here.map((p) => p.user?.username + (isQuarantined(p) ? " (in quarantine)" : "")).join(", ")}`;
+
   return (
     <div className="board">
       <ol className="board__tiles" aria-label="Board">
-        {board.map((t, i) => {
-          const index = t.boardIndex ?? i;
-          const { row, col } = gridSpot(index);
+        {board.map((t) => {
+          const { square } = t;
+          const { row, col, side } = gridSpot(square);
           const here = t.playersHere ?? [];
+          const corner = CORNERS.includes(square) ? " tile--corner" : "";
+          const place = { gridRow: row, gridColumn: col };
 
+          // ---------- GO, Quarantine, Security Alert, Breach! ----------
+          if (t.type !== "territory") {
+            const { name, note } = SPECIAL[t.type];
+            return (
+              <li
+                key={square}
+                className={`tile tile--special tile--${t.type} tile--${side}${corner}`}
+                style={place}
+                aria-label={[`Square ${square}: ${name}`, note, whoIsHere(here)].filter(Boolean).join(", ")}
+              >
+                <span className="tile__body" aria-hidden="true">
+                  <span className="tile__name">{name}</span>
+                  <span className="tile__category">{note}</span>
+                  <span className="tile__art">
+                    <span className="tile__sticker">
+                      <TileSticker type={t.type} />
+                    </span>
+                    {tokens(here)}
+                  </span>
+                </span>
+              </li>
+            );
+          }
+
+          // ---------- a territory ----------
           const label = [
-            `Square ${index}: ${t.name ?? "Loading"}`,
+            `Square ${square}: ${t.name ?? "Loading"}`,
             t.category,
             t.value != null && `${t.value} coins`,
             t.ownerName ? `owned by ${t.ownerName}` : "free",
             t.frozen && "frozen",
-            here.length > 0 && `here: ${here.map((p) => p.user?.username).join(", ")}`,
+            whoIsHere(here),
           ]
             .filter(Boolean)
             .join(", ");
 
           return (
             <li
-              key={String(t.territoryId)}
-              className={`tile${t.isMine ? " tile--mine" : ""}${t.frozen ? " tile--frozen" : ""}`}
-              style={{ gridRow: row, gridColumn: col }}
+              key={square}
+              className={`tile tile--${side}${t.isMine ? " tile--mine" : ""}${t.owner && !t.isMine ? " tile--taken" : ""}${t.frozen ? " tile--frozen" : ""}${t.territory === 9 ? " tile--boss" : ""}`}
+              style={{ ...place, "--band": DEED_BANDS[t.territory] }}
               aria-label={label}
             >
-              <span className="tile__top" aria-hidden="true">
-                <span className="tile__index">{index}</span>
-                {t.value != null && (
-                  <span className="tile__value">
-                    <span className="tile__coin" />
-                    {t.value}
+              {/* a property square: colour bar on the edge facing the middle,
+                  then name, category, the server's sticker with anyone standing here,
+                  owner and price */}
+              <span className="tile__bar" aria-hidden="true">
+                <span className="tile__index">{square}</span>
+              </span>
+
+              <span className="tile__body" aria-hidden="true">
+                <span className="tile__name">{t.name ?? "…"}</span>
+                <span className="tile__category">{t.category}</span>
+
+                <span className="tile__art">
+                  <span className="tile__sticker">
+                    <TileSticker type="territory" territory={t.territory} />
                   </span>
+                  {tokens(here)}
+                </span>
+
+                {/* no chip means nobody owns it yet */}
+                {(t.owner || t.frozen) && (
+                  <span className="tile__owner">{t.frozen ? "Frozen" : t.ownerName}</span>
                 )}
-              </span>
 
-              <span className="tile__name" aria-hidden="true">{t.name ?? "…"}</span>
-              <span className="tile__category" aria-hidden="true">{t.category}</span>
-
-              <span className="tile__tokens" aria-hidden="true">
-                {here.map((p) => {
-                  const id = idOf(p.user);
-                  return (
-                    <span
-                      key={id}
-                      className={`token${id === currentId ? " token--current" : ""}`}
-                      title={p.user?.username}
-                      dangerouslySetInnerHTML={{ __html: ico(tokenOf(p)) }}
-                    />
-                  );
-                })}
-              </span>
-
-              <span className={`tile__owner${t.owner ? "" : " tile__owner--free"}`} aria-hidden="true">
-                {t.frozen ? "Frozen" : t.ownerName ?? "Free"}
+                {t.value != null && <span className="tile__price">{t.value} coins</span>}
               </span>
             </li>
           );
         })}
 
         {/* the middle of the board */}
-        <li className="board__center" aria-label="Dice">
-          {children}
+        {/* like a real board's middle: the name on a red banner across it, and the
+            Security Alert deck on its dashed spot. A drawn card shows over everything */}
+        <li className="board__center">
+          <span className="board__deck" aria-hidden="true">
+            <AlertCardBack />
+          </span>
+          <span className="board__logo" aria-hidden="true">Hackopoly</span>
+          <AlertCard />
         </li>
       </ol>
     </div>

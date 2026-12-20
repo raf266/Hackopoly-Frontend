@@ -47,7 +47,7 @@ function App() {
         <Route path="/sign-in" element={<SignInPage setUser={setUser} />} />
         <Route
           path="/dashboard"
-          element={user ? <div className="plain-page"><Dashboard user={user} /></div> : <Navigate to="/sign-in" />}
+          element={user ? <Dashboard user={user} /> : <Navigate to="/sign-in" />}
         />
           <Route
            path="/leaderboard"
@@ -55,7 +55,7 @@ function App() {
     <Route
         path="/profile/:id"
         element={
-          user ? <Profile /> : <Navigate to="/sign-in" />
+          user ? <Profile user={user} setUser={setUser} /> : <Navigate to="/sign-in" />
         }
       />
 <Route
@@ -64,7 +64,6 @@ function App() {
     user ? <MatchHistory user={user} /> : <Navigate to="/sign-in" />
   }
 />
-        <Route path="/dashboard" element={user ? <div className="plain-page"><Dashboard user={user} /></div> : <Navigate to="/sign-in" />}/>
         <Route path="/lobby" element={user ? <Lobby user={user} /> : <Navigate to="/sign-in" />} />
         <Route path="/create-room" element={user ? <Lobby user={user} startCreating /> : <Navigate to="/sign-in" />} />
         <Route path="/room/:code" element={user ? <RoomDetails user={user} /> : <Navigate to="/sign-in" />} />
