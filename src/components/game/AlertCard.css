@@ -1,0 +1,231 @@
+/* Security Alert cards: the back is yellow with hazard tape top and bottom and a big
+   warning mark; the front is white with a red header (bad card) or green (good card) */
+.alert-back {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto auto;
+  place-content: center;
+  align-items: center;
+  gap: 6cqh;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size; /* the mark and the words size themselves to the card */
+  font-family: Montserrat, "Arial Black", system-ui, sans-serif;
+  text-transform: uppercase;
+  color: #0a0f0c;
+  /* faint dots, like printed card stock */
+  background:
+    radial-gradient(circle, #0a0f0c1f 1.2px, transparent 1.5px) 0 0 / 9px 9px,
+    radial-gradient(circle at 30% 30%, #ffe27a, #ffc531 70%);
+  border: 2.5px solid #0a0f0c;
+  border-radius: 10px;
+}
+
+/* hazard tape along the top and bottom */
+.alert-back::before,
+.alert-back::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14%;
+  background: repeating-linear-gradient(-45deg, #0a0f0c 0 7px, #ffd23f 7px 14px);
+}
+
+.alert-back::before {
+  top: 0;
+  border-bottom: 2.5px solid #0a0f0c;
+}
+
+.alert-back::after {
+  bottom: 0;
+  border-top: 2.5px solid #0a0f0c;
+}
+
+/* a big warning sign on the left, the words on the right */
+.alert-back__mark {
+  width: 50cqh;
+  filter: drop-shadow(2px 3px 0 #0a0f0c40);
+  transform: rotate(-6deg);
+}
+
+.alert-back__words {
+  display: grid;
+  line-height: 0.9;
+  text-align: left;
+}
+
+.alert-back__words b {
+  font-size: 15cqh;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+
+.alert-back__words small {
+  margin-top: 3cqh;
+  font-size: 7.5cqh;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #6b4f00;
+}
+
+/* ---------- a drawn card, over the middle of the board ---------- */
+.alert-draw {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: rgb(211 234 219 / 0.7);
+  cursor: pointer;
+  animation: alert-fade 0.3s ease-out;
+}
+
+.alert-card {
+  width: min(330px, 74cqw);
+  aspect-ratio: 1.55;
+  perspective: 900px;
+  /* out of the deck (top left) to the middle */
+  animation: alert-slide 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.alert-card__flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: alert-flip 0.6s 0.6s ease-in-out both;
+}
+
+.alert-card__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  filter: drop-shadow(6px 6px 0 #0a0f0c);
+}
+
+.alert-card__face--back {
+  transform: rotateY(180deg);
+}
+
+.alert-card__face--front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding-bottom: 10px;
+  text-align: center;
+  color: #0a0f0c;
+  background: #fff;
+  border: 3px solid #0a0f0c;
+  border-radius: 10px;
+}
+
+.alert-card__face--front header {
+  align-self: stretch;
+  padding: 6px;
+  font: 900 13px Montserrat, "Arial Black", system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #e2232a;
+  border-bottom: 3px solid #0a0f0c;
+}
+
+.alert-card--good header {
+  color: #0a0f0c;
+  background: #b2ec2f;
+}
+
+.alert-card__emoji {
+  margin-right: 0.3em;
+}
+
+.alert-card__who {
+  margin: 8px 0 0;
+  font: 700 12px Figtree, system-ui, sans-serif;
+  color: #3f6a52;
+}
+
+.alert-card h3 {
+  margin: 2px 0 0;
+  font: 900 clamp(18px, 6cqw, 26px)/1.05 Montserrat, "Arial Black", system-ui, sans-serif;
+  text-transform: uppercase;
+}
+
+.alert-card__text {
+  margin: 6px 12px 0;
+  font: 600 13px/1.3 Figtree, system-ui, sans-serif;
+}
+
+.alert-card__result {
+  margin-top: auto;
+  padding: 3px 12px;
+  font: 900 13px Montserrat, "Arial Black", system-ui, sans-serif;
+  text-transform: uppercase;
+  border: 2.5px solid #0a0f0c;
+  border-radius: 999px;
+}
+
+.alert-card__result--gain { background: #b2ec2f; }
+.alert-card__result--loss { color: #fff; background: #e2232a; }
+
+@keyframes alert-fade {
+  from { opacity: 0; }
+}
+
+@keyframes alert-slide {
+  from { transform: translate(-32cqw, -26cqh) rotate(-30deg) scale(0.55); }
+  to { transform: rotate(-3deg); }
+}
+
+/* starts showing the back, ends showing the front */
+@keyframes alert-flip {
+  from { transform: rotateY(180deg); }
+  to { transform: rotateY(0deg); }
+}
+
+/* a small board (phones): a wider, taller card with smaller text so it all fits */
+@container (max-width: 320px) {
+  .alert-card {
+    width: 94cqw;
+    aspect-ratio: 1.2;
+  }
+
+  .alert-card__face--front header {
+    padding: 4px;
+    font-size: 10px;
+  }
+
+  .alert-card__who {
+    margin-top: 4px;
+    font-size: 10px;
+  }
+
+  .alert-card h3 {
+    font-size: 16px;
+  }
+
+  .alert-card__text {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+
+  .alert-card__result {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert-draw,
+  .alert-card {
+    animation: none;
+  }
+
+  .alert-card__flip {
+    animation: none;
+    transform: none;
+  }
+}

@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import socket, { connectSocket } from "../socket/socket";
 import api from "../services/api";
+import { BOARD_LAYOUT, QUARANTINE_SQUARE } from "../components/game/boardLayout";
+import { TERRITORIES } from "../components/hackopoly/territories";
 
 
 
@@ -15,6 +17,10 @@ export function GameProvider({ code, user, children }) {
   const [challenge, setChallenge] = useState(null); 
   const [winners, setWinners] = useState(null); 
   const [online, setOnline] = useState({}); 
+  // the last thing a square did to someone: { userId, text } (Start bonus, Security Alert, Breach!)
+  const [notice, setNotice] = useState(null);
+  const [alertCard, setAlertCard] = useState(null); // the Security Alert card being drawn
+  const dismissAlertCard = useCallback(() => setAlertCard(null), []);
   const [error, setError] = useState("");
 
   const upperCode = String(code).toUpperCase();
@@ -47,7 +53,17 @@ export function GameProvider({ code, user, children }) {
       if (!state.pendingChallenge?.challengeId) setChallenge(null);
       if (state.status === "finished") setWinners(state.winners.map(idOf));
     }
-    const onRolled = (data) => setLastRoll(data);
+    const onRolled = (data) => {
+      setLastRoll(data);
+      if (data.startBonus) setNotice({ userId: data.userId, text: `passed GO: +${data.startBonus} coins` });
+    };
+    // a Security Alert card, drawn on the server: { userId, card: { code, title, text, good, ... } }
+    const onAlert = ({ userId, card }) => {
+      setNotice({ userId, text: `drew a Security Alert. ${card.title}: ${card.text}` });
+      setAlertCard({ ...card, userId, id: Date.now() }); // a new id draws the card again
+    };
+    const onQuarantined = ({ userId }) =>
+      setNotice({ userId, text: "was breached! Straight to Quarantine, and misses the next turn." });
     const onChanged = () => setLastRoll(null);
     const onOver = ({ winners }) => setWinners(winners.map(idOf));
     const onOnline = ({ userId }) => setOnline((o) => ({ ...o, [idOf(userId)]: true }));
@@ -67,6 +83,8 @@ export function GameProvider({ code, user, children }) {
     socket.on("player:offline", onOffline);
     socket.on("challenge:open", onChallengeOpen);
     socket.on("challenge:gaveUp", onGaveUp);
+    socket.on("event:triggered", onAlert);
+    socket.on("player:quarantined", onQuarantined);
 
     return () => {
       socket.emit("game:leave");
@@ -79,6 +97,8 @@ export function GameProvider({ code, user, children }) {
       socket.off("player:offline", onOffline);
       socket.off("challenge:open", onChallengeOpen);
       socket.off("challenge:gaveUp", onGaveUp);
+      socket.off("event:triggered", onAlert);
+      socket.off("player:quarantined", onQuarantined);
     };
   }, [upperCode, user._id]);
 
@@ -92,26 +112,31 @@ export function GameProvider({ code, user, children }) {
     const isMyTurn = room.status === "active" && idOf(currentPlayer?.user) === myId;
     const isHost = idOf(room.host) === myId;
 
-    const infoById = Object.fromEntries(territoryInfo.map((t) => [idOf(t), t]));
+    // the 16 squares (BOARD_LAYOUT); territory squares get their territory's details and state
+    const infoByNumber = Object.fromEntries(territoryInfo.map((t) => [t.boardIndex, t]));
     const usernameById = Object.fromEntries(players.map((p) => [idOf(p.user), p.user?.username]));
-    const board = room.territories
-      .map((state) => {
-        const info = infoById[idOf(state.territoryId)] || {};
-        return {
-          ...info, 
-          ...state, 
-          ownerName: state.owner ? usernameById[idOf(state.owner)] : null,
-          isMine: Boolean(state.owner) && idOf(state.owner) === myId,
-          playersHere: players.filter((p) => p.position === info.boardIndex),
-        };
-      })
-      .sort((a, b) => (a.boardIndex ?? 0) - (b.boardIndex ?? 0));
+    const board = BOARD_LAYOUT.map((layout, square) => {
+      const here = players.filter((p) => p.position === square);
+      const base = { ...layout, square, playersHere: here };
+      if (layout.type !== "territory") return base;
+
+      const state = room.territories[layout.territory] || {};
+      return {
+        ...TERRITORIES[layout.territory], // the built-in name and price, if the database lacks them
+        ...infoByNumber[layout.territory],
+        ...state,
+        ...base,
+        ownerName: state.owner ? usernameById[idOf(state.owner)] : null,
+        isMine: Boolean(state.owner) && idOf(state.owner) === myId,
+      };
+    });
+
+    // sent to Quarantine by Breach! and still waiting out the missed turn
+    const isQuarantined = (p) => p.position === QUARANTINE_SQUARE && p.skipNextTurn;
 
     const pending = room.pendingChallenge;
     const hasOpenChallenge = Boolean(pending?.challengeId);
     const hasMyOpenChallenge = hasOpenChallenge && idOf(pending.player) === myId;
-    const challengeBlocksEnd =
-      hasOpenChallenge && (!pending.expiresAt || new Date(pending.expiresAt) > new Date());
 
     return {
       players,
@@ -120,10 +145,10 @@ export function GameProvider({ code, user, children }) {
       isMyTurn,
       isHost,
       board,
+      isQuarantined,
       hasOpenChallenge,
       hasMyOpenChallenge,
       canRoll: isMyTurn && !room.turnRolled,
-      canEndTurn: isMyTurn && room.turnRolled && !challengeBlocksEnd,
     };
   }, [room, territoryInfo, user._id]);
 
@@ -143,7 +168,6 @@ export function GameProvider({ code, user, children }) {
     () => ({
       startGame: () => send("game:start"),
       rollDice: () => send("turn:roll"),
-      endTurn: () => send("turn:end"),
       giveUpChallenge: () => send("challenge:giveUp"),
       submitFlag: (flag) =>
         send("challenge:submit", {
@@ -162,6 +186,9 @@ export function GameProvider({ code, user, children }) {
     lastRoll,
     challenge,
     winners,
+    notice,
+    alertCard,
+    dismissAlertCard,
     online,
     error,
     loading: !room,
