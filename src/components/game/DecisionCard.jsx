@@ -6,7 +6,7 @@ import "./DecisionCard.css";
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
 // Pay or Hack: shown to the player who landed on someone else's territory.
-// Pay the toll, or take a harder challenge to steal it (fail = pay double).
+// Pay the toll, or take a harder challenge to steal it (one try; fail = pay double).
 // If time runs out, the server pays the toll.
 export default function DecisionCard() {
   const { decision, payToll, hackTerritory } = useGame();
@@ -57,7 +57,7 @@ export default function DecisionCard() {
             <b>Hack it ⚡</b>
             <span className="decision__coins">difficulty {hackDifficulty} · {clock(hackSeconds)}</span>
             {tile?.value != null && <small>win = it's yours + {tile.value} coins</small>}
-            <small>fail = pay {toll * HACK_PENALTY_MULTIPLIER} coins</small>
+            <small>one try · fail = pay {toll * HACK_PENALTY_MULTIPLIER} coins</small>
           </button>
         </div>
 

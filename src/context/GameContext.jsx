@@ -81,11 +81,14 @@ export function GameProvider({ code, user, children }) {
         userId: attacker,
         text: `⚡ hacked the ${territoryName(territory)} from ${nameOf(owner)}!${reward ? ` +${reward} coins` : ""}`,
       });
-    const onHackFailed = ({ attacker, owner, territory, penalty }) =>
+    const onHackFailed = ({ attacker, owner, territory, penalty, reason }) =>
       setNotice({
         userId: attacker,
-        text: `🛡️ couldn't break ${nameOf(owner)}'s ${territoryName(territory)} and pays ${penalty} coins.`,
+        text: `🛡️ ${reason === "wrongFlag" ? "got the flag wrong on" : "couldn't break"} ${nameOf(owner)}'s ${territoryName(territory)} and pays ${penalty} coins.`,
       });
+    // one try: a wrong flag on a free territory ends the challenge
+    const onFailed = ({ userId, territory }) =>
+      setNotice({ userId, text: `got the flag wrong. No capture of the ${territoryName(territory)}.` });
     const onChanged = () => setLastRoll(null);
     const onOver = ({ winners }) => setWinners(winners.map(idOf));
     const onOnline = ({ userId }) => setOnline((o) => ({ ...o, [idOf(userId)]: true }));
@@ -110,6 +113,7 @@ export function GameProvider({ code, user, children }) {
     socket.on("territory:toll", onToll);
     socket.on("territory:hacked", onHacked);
     socket.on("territory:hackFailed", onHackFailed);
+    socket.on("challenge:failed", onFailed);
 
     return () => {
       socket.emit("game:leave");
@@ -127,6 +131,7 @@ export function GameProvider({ code, user, children }) {
       socket.off("territory:toll", onToll);
       socket.off("territory:hacked", onHacked);
       socket.off("territory:hackFailed", onHackFailed);
+      socket.off("challenge:failed", onFailed);
     };
   }, [upperCode, user._id]);
 

@@ -156,6 +156,17 @@
   text-transform: uppercase;
 }
 
+/* one flag per challenge: a small red tag beside the label */
+.challenge-modal .challenge-one-try {
+  margin-left: 8px;
+  padding: 2px 8px;
+  color: var(--paper);
+  background: var(--red);
+  border-radius: 999px;
+  font-size: 11px;
+  vertical-align: 1px;
+}
+
 .challenge-modal input {
   width: 100%;
   margin: 0;
