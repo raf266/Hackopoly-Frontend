@@ -237,3 +237,37 @@
     transition: none;
   }
 }
+
+/* Pay or Hack: a striped warning band under the title bar */
+.challenge-hack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: -8px 0 18px;
+  padding: 12px 16px;
+  color: #fff;
+  background: repeating-linear-gradient(-45deg, var(--ink) 0 14px, #1d1d28 14px 28px);
+  border: 4px solid var(--red);
+  border-radius: 16px;
+}
+
+.challenge-hack b {
+  flex: 1;
+  font: 900 18px/1.1 var(--heavy);
+  text-transform: uppercase;
+}
+
+.challenge-hack span {
+  padding: 4px 10px;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 999px;
+  font: 900 13px var(--heavy);
+}
+
+.challenge-hack small {
+  flex-basis: 100%;
+  font: 700 13px Figtree, system-ui, sans-serif;
+  opacity: 0.85;
+}

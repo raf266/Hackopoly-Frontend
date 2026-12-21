@@ -10,7 +10,8 @@ const ChallengeModal = ({
     onSubmitFlag,
     expiresAt,
     multiplayer = false,
-    timeLimit = 120
+    timeLimit = 120,
+    hack = null // Pay or Hack: { ownerName, tile, penalty } when this challenge steals a territory
 }) => {
 
     const [flag, setFlag] = useState('');
@@ -134,6 +135,18 @@ useEffect(() => {
                         ×
                     </button>
                 </div>
+
+                {/* a hack: whose territory, how strong, and what failing costs */}
+                {hack && (
+                    <p className="challenge-hack" role="note">
+                        <b>⚡ Hacking {hack.ownerName ?? 'someone'}'s {hack.tile?.name ?? 'territory'}</b>
+                        <span>🛡️ {hack.tile?.defenseLevel ?? 1}</span>
+                        <small>
+                            Solve it to make it yours{hack.tile?.value != null ? ` and earn ${hack.tile.value} coins` : ''}.
+                            {' '}Run out of time or give up: pay {hack.penalty} coins.
+                        </small>
+                    </p>
+                )}
 
                 <div className="challenge-information">
                     <span className="challenge-category">
