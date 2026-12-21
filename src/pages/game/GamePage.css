@@ -57,6 +57,12 @@
   text-transform: uppercase;
 }
 
+/* someone is hacking a territory right now */
+.game-page__notice--hack {
+  color: #fff;
+  background: #ff1a1a;
+}
+
 /* pill buttons, as on the homepage */
 .game-page__giveup {
   min-height: 48px;

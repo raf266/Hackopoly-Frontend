@@ -8,6 +8,7 @@ import Board from "../../components/game/Board";
 import "./GamePage.css";
 import GameOverPopup from "../../components/game/GameOverPopup";
 import ChallengeModal from "../../components/ChallengeModal";
+import DecisionCard from "../../components/game/DecisionCard";
 
 function GameScreen() {
   const navigate = useNavigate();
@@ -17,10 +18,13 @@ function GameScreen() {
     loading,
     error,
     players,
+    user,
     challenge,
     hasMyOpenChallenge,
     winners,
     notice,
+    decision,
+    hack,
     giveUpChallenge,
     submitFlag,
   } = useGame();
@@ -52,13 +56,26 @@ function GameScreen() {
     return <p className="page muted">Loading game...</p>;
   }
 
+  // Only tied players can participate in Sudden Death.
+  const inSuddenDeath = room.status === "suddenDeath";
+
+  const canPlaySuddenDeath =
+    inSuddenDeath &&
+    room.suddenDeath?.eligiblePlayers?.some(
+      (id) => String(id?._id ?? id) === String(user?._id)
+    );
+
+  const showChallenge = inSuddenDeath
+    ? canPlaySuddenDeath && challenge
+    : challenge || hasMyOpenChallenge;
+
   return (
     <div className="game-page">
       <div className="game-page__layout">
         <main className="game-page__main">
           <Board />
 
-          {(challenge || hasMyOpenChallenge) && (
+          {showChallenge && (
             <section className="pixel-window pixel-window--alert game-page__challenge">
               {challenge?.challenge ? (
                 <ChallengeModal
@@ -67,7 +84,12 @@ function GameScreen() {
                   expiresAt={challenge.expiresAt}
                   multiplayer={true}
                   onSubmitFlag={submitFlag}
-                  onClose={() => giveUpChallenge()}
+                  hack={hack?.mine ? hack : null}
+                  onClose={
+                    inSuddenDeath
+                      ? undefined
+                      : () => giveUpChallenge()
+                  }
                 />
               ) : (
                 <>
@@ -111,6 +133,31 @@ function GameScreen() {
               </p>
             )}
 
+            {/* Players who aren't tied watch the Sudden Death challenge. */}
+            {inSuddenDeath && !canPlaySuddenDeath && (
+              <p className="game-page__notice" role="status">
+                ⚡ Sudden Death: the tied players are racing to solve a challenge…
+              </p>
+            )}
+
+            {/* Show Pay or Hack activity to the other players. */}
+            {decision && !decision.mine && (
+              <p className="game-page__notice" role="status">
+                <b>{decision.playerName ?? "Someone"}</b> is deciding: pay or hack{" "}
+                {decision.tile?.ownerName ?? "someone"}'s{" "}
+                {decision.tile?.name ?? "territory"}…
+              </p>
+            )}
+
+            {hack && !hack.mine && (
+              <p className="game-page__notice game-page__notice--hack" role="status">
+                ⚡ <b>{hack.playerName ?? "Someone"}</b> is hacking{" "}
+                {hack.ownerName ?? "someone"}'s{" "}
+                {hack.tile?.name ?? "territory"} 🛡️
+                {hack.tile?.defenseLevel ?? 1}…
+              </p>
+            )}
+
             {hasWinners && hideResults && (
               <button
                 className="game-page__results"
@@ -133,6 +180,9 @@ function GameScreen() {
           )}
         </aside>
       </div>
+
+      {/* Pay or Hack decision for the player who landed on a territory. */}
+      <DecisionCard />
 
       {hasWinners && !hideResults && (
         <GameOverPopup

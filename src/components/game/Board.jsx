@@ -3,6 +3,7 @@ import { ico, tokenOf } from "../hackopoly/art";
 import { DEED_BANDS } from "../hackopoly/bands";
 import TileSticker from "./TileSticker";
 import AlertCard, { AlertCardBack } from "./AlertCard";
+import { UNHACKABLE_DEFENSE_LEVEL } from "./boardLayout";
 import "./Board.css";
 
 const idOf = (value) => String(value?._id ?? value ?? "");
@@ -32,7 +33,7 @@ const SPECIAL = {
 };
 
 export default function Board() {
-  const { board, players, currentPlayer, isQuarantined } = useGame();
+  const { board, players, currentPlayer, isQuarantined, room, hack } = useGame();
   if (!board || !players) return null;
 
   const currentId = idOf(currentPlayer?.user);
@@ -95,11 +96,21 @@ export default function Board() {
           }
 
           // ---------- a territory ----------
+          // Pay or Hack: an owned territory shows its defense; 🔒 = can't be hacked right now
+          const level = t.defenseLevel || 1;
+          const hardened = level >= UNHACKABLE_DEFENSE_LEVEL;
+          const shielded = Boolean(t.owner) && (room?.round ?? 0) <= (t.protectedUntilRound || 0);
+          const underAttack = hack?.territoryIndex === t.territory;
+
           const label = [
             `Square ${square}: ${t.name ?? "Loading"}`,
             t.category,
             t.value != null && `${t.value} coins`,
             t.ownerName ? `owned by ${t.ownerName}` : "free",
+            t.owner && `defense ${level}`,
+            t.owner && hardened && "hardened, can't be hacked",
+            shielded && "just hacked, protected this round",
+            underAttack && "being hacked",
             t.frozen && "frozen",
             whoIsHere(here),
           ]
@@ -109,7 +120,7 @@ export default function Board() {
           return (
             <li
               key={square}
-              className={`tile tile--${side}${t.isMine ? " tile--mine" : ""}${t.owner && !t.isMine ? " tile--taken" : ""}${t.frozen ? " tile--frozen" : ""}${t.territory === 9 ? " tile--boss" : ""}`}
+              className={`tile tile--${side}${t.isMine ? " tile--mine" : ""}${t.owner && !t.isMine ? " tile--taken" : ""}${t.frozen ? " tile--frozen" : ""}${t.territory === 9 ? " tile--boss" : ""}${underAttack ? " tile--attacked" : ""}`}
               style={{ ...place, "--band": DEED_BANDS[t.territory] }}
               aria-label={label}
             >
@@ -131,9 +142,17 @@ export default function Board() {
                   {tokens(here)}
                 </span>
 
-                {/* no chip means nobody owns it yet */}
+                {/* no chip means nobody owns it yet. Next to it: the defense level,
+                    a lock when it can't be hacked (Pay or Hack) */}
                 {(t.owner || t.frozen) && (
-                  <span className="tile__owner">{t.frozen ? "Frozen" : t.ownerName}</span>
+                  <span className="tile__owner-row">
+                    <span className="tile__owner">{t.frozen ? "Frozen" : t.ownerName}</span>
+                    {t.owner && (
+                      <span className={`tile__shield${hardened || shielded ? " tile__shield--locked" : ""}`}>
+                        {hardened || shielded ? "🔒" : "🛡️"}{level}
+                      </span>
+                    )}
+                  </span>
                 )}
 
                 {t.value != null && <span className="tile__price">{t.value} coins</span>}

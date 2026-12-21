@@ -23,3 +23,8 @@ export const BOARD_LAYOUT = [
 
 export const QUARANTINE_SQUARE = 4;
 export const START_BONUS = 100;
+
+// Pay or Hack (must match constants/gameRules.js in the backend)
+export const DECISION_SECONDS = 20; // time to choose, then the toll is paid
+export const HACK_PENALTY_MULTIPLIER = 2; // a failed hack pays this many tolls
+export const UNHACKABLE_DEFENSE_LEVEL = 5; // hardened: toll only
