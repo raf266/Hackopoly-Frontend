@@ -126,13 +126,16 @@ useEffect(() => {
                 <div className="challenge-header">
                     <span>HACKOPOLY / CTF CHALLENGE</span>
 
-                    <button
-                        className="challenge-close"
-                        onClick={onClose}
-                        aria-label="Close challenge"
-                    >
-                        ×
-                    </button>
+                    {/* no X when it can't be closed (Sudden Death) */}
+                    {onClose && (
+                        <button
+                            className="challenge-close"
+                            onClick={onClose}
+                            aria-label="Close challenge"
+                        >
+                            ×
+                        </button>
+                    )}
                 </div>
 
                 <div className="challenge-information">

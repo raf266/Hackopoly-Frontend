@@ -14,7 +14,7 @@ import ChallengeModal from "../../components/ChallengeModal";
 function GameScreen() {
   const navigate = useNavigate();
   const {
-    room, loading, error, players,
+    room, loading, error, players, user,
     challenge, hasMyOpenChallenge, winners, notice,
     giveUpChallenge, submitFlag,
   } = useGame();
@@ -36,6 +36,12 @@ function GameScreen() {
   }
   if (loading || room.status === "waiting") return <p className="page muted">Loading game...</p>;
 
+  // Sudden Death: only the tied players get the challenge, and it can't be given up
+  const inSuddenDeath = room.status === "suddenDeath";
+  const canPlaySuddenDeath = inSuddenDeath &&
+    room.suddenDeath?.eligiblePlayers?.some((id) => String(id?._id ?? id) === String(user?._id));
+  const showChallenge = inSuddenDeath ? canPlaySuddenDeath && challenge : (challenge || hasMyOpenChallenge);
+
   return (
     <div className="game-page">
       <div className="game-page__layout">
@@ -44,7 +50,7 @@ function GameScreen() {
           {/* tiles round the edge, the name and the alert cards in the middle */}
           <Board />
 
-          {(challenge || hasMyOpenChallenge) && (
+          {showChallenge && (
             <section className="pixel-window pixel-window--alert game-page__challenge">
               {challenge?.challenge ? (
                 <ChallengeModal
@@ -53,7 +59,7 @@ function GameScreen() {
                   expiresAt={challenge.expiresAt}
                   multiplayer={true}
                   onSubmitFlag={submitFlag}
-                  onClose={() => giveUpChallenge()}
+                  onClose={inSuddenDeath ? undefined : () => giveUpChallenge()}
                 />
               ) : (
                 <>
@@ -87,6 +93,13 @@ function GameScreen() {
               <p className="game-page__notice" role="status">
                 <b>{players.find((p) => String(p.user._id) === String(notice.userId))?.user.username ?? "Someone"}</b>{" "}
                 {notice.text}
+              </p>
+            )}
+
+            {/* everyone who isn't tied watches the race */}
+            {inSuddenDeath && !canPlaySuddenDeath && (
+              <p className="game-page__notice" role="status">
+                ⚡ Sudden Death: the tied players are racing to solve a challenge…
               </p>
             )}
 
