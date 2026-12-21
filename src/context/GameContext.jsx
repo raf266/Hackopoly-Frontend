@@ -53,8 +53,12 @@ export function GameProvider({ code, user, children }) {
       if (state.code !== upperCode) return;
       setRoom(state);
       roomRef.current = state;
-      if (!state.pendingChallenge?.challengeId) setChallenge(null);
-      if (state.status === "finished") setWinners(state.winners.map(idOf));
+      // keep the Sudden Death challenge open: it lives in room.suddenDeath, not pendingChallenge
+      if (!state.pendingChallenge?.challengeId && state.status !== "suddenDeath") setChallenge(null);
+      if (state.status === "finished") {
+        setChallenge(null);
+        setWinners(state.winners.map(idOf));
+      }
     }
     const onRolled = (data) => {
       setLastRoll(data);

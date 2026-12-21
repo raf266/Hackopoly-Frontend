@@ -15,7 +15,7 @@ import DecisionCard from "../../components/game/DecisionCard";
 function GameScreen() {
   const navigate = useNavigate();
   const {
-    room, loading, error, players,
+    room, loading, error, players, user,
     challenge, hasMyOpenChallenge, winners, notice, decision, hack,
     giveUpChallenge, submitFlag,
   } = useGame();
@@ -61,7 +61,7 @@ function GameScreen() {
                   multiplayer={true}
                   onSubmitFlag={submitFlag}
                   hack={hack?.mine ? hack : null}
-                  onClose={() => giveUpChallenge()}
+                  onClose={inSuddenDeath ? undefined : () => giveUpChallenge()}
                 />
               ) : (
                 <>
@@ -95,6 +95,13 @@ function GameScreen() {
               <p className="game-page__notice" role="status">
                 <b>{players.find((p) => String(p.user._id) === String(notice.userId))?.user.username ?? "Someone"}</b>{" "}
                 {notice.text}
+              </p>
+            )}
+
+            {/* everyone who isn't tied watches the race */}
+            {inSuddenDeath && !canPlaySuddenDeath && (
+              <p className="game-page__notice" role="status">
+                ⚡ Sudden Death: the tied players are racing to solve a challenge…
               </p>
             )}
 
