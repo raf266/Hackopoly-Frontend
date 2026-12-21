@@ -10,13 +10,15 @@ const ChallengeModal = ({
     onSubmitFlag,
     expiresAt,
     multiplayer = false,
-    timeLimit = 120
+    timeLimit = 120,
+    hack = null // Pay or Hack: { ownerName, tile, penalty } when this challenge steals a territory
 }) => {
 
     const [flag, setFlag] = useState('');
     const [timeLeft, setTimeLeft] = useState(timeLimit);
     const [message, setMessage] = useState('');
     const [correct, setCorrect] = useState(false);
+    const [used, setUsed] = useState(false); // games: one try per challenge; practice: until solved
     const [loading, setLoading] = useState(false);
     const [deadline, setDeadline] = useState(null);
 
@@ -24,6 +26,7 @@ const ChallengeModal = ({
     setFlag('');
     setMessage('');
     setCorrect(false);
+    setUsed(false);
 
     const endTime = expiresAt
         ? new Date(expiresAt).getTime()
@@ -48,7 +51,7 @@ const ChallengeModal = ({
 
 
 useEffect(() => {
-    if (!challenge || !deadline || correct) {
+    if (!challenge || !deadline || used) {
         return;
     }
 
@@ -67,11 +70,11 @@ useEffect(() => {
 
     return () => clearInterval(timer);
 
-}, [challenge, deadline, correct]);
+}, [challenge, deadline, used]);
 
     const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!flag.trim() || timeLeft <= 0 || correct || loading) {
+    if (!flag.trim() || timeLeft <= 0 || used || loading) {
         return;
     }
     try {
@@ -88,6 +91,7 @@ useEffect(() => {
             );
             return;
         }
+        setUsed(multiplayer || result.correct === true);
         setCorrect(result.correct === true);
         setMessage(result.message);
         if (result.correct && onSuccess) {
@@ -138,6 +142,18 @@ useEffect(() => {
                     )}
                 </div>
 
+                {/* a hack: whose territory, how strong, and what failing costs */}
+                {hack && (
+                    <p className="challenge-hack" role="note">
+                        <b>⚡ Hacking {hack.ownerName ?? 'someone'}'s {hack.tile?.name ?? 'territory'}</b>
+                        <span>🛡️ {hack.tile?.defenseLevel ?? 1}</span>
+                        <small>
+                            Solve it to make it yours{hack.tile?.value != null ? ` and earn ${hack.tile.value} coins` : ''}.
+                            {' '}A wrong flag, running out of time or giving up: pay {hack.penalty} coins.
+                        </small>
+                    </p>
+                )}
+
                 <div className="challenge-information">
                     <span className="challenge-category">
                         {challenge.category}
@@ -183,6 +199,7 @@ useEffect(() => {
 
                     <label htmlFor="flag">
                         Enter your flag
+                        {multiplayer && <span className="challenge-one-try">One try only</span>}
                     </label>
 
                     <input
@@ -194,7 +211,7 @@ useEffect(() => {
                             setFlag(event.target.value)
                         }
                         disabled={
-                            correct || timeLeft <= 0 || loading
+                            used || timeLeft <= 0 || loading
                         }
                         autoComplete="off"
                     />
@@ -204,12 +221,12 @@ useEffect(() => {
                         className="challenge-submit"
                         disabled={
                             !flag.trim() ||
-                            correct ||
+                            used ||
                             timeLeft <= 0 ||
                             loading
                         }
                     >
-                        {loading ? 'Validating...' : 'Submit Flag'}
+                        {loading ? 'Validating...' : used ? 'Submitted' : 'Submit Flag'}
                     </button>
 
                 </form>

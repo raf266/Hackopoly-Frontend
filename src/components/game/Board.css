@@ -537,3 +537,74 @@
   }
 }
 
+/* ---------- Pay or Hack ---------- */
+/* the owner chip with the defense level beside it */
+.tile__owner-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.tile__owner-row .tile__owner {
+  min-width: 0;
+}
+
+/* defense level of an owned territory */
+.tile__shield {
+  flex: none;
+  padding: 1px 5px;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font: 900 10px/1.3 var(--heavy);
+  white-space: nowrap;
+}
+
+/* hardened (defense 5) or just hacked: can't be hacked right now */
+.tile__shield--locked {
+  color: #fff;
+  background: var(--ink);
+}
+
+/* narrow squares (phones): a smaller badge and no star, so the owner's name still shows */
+@container tile (max-width: 100px) {
+  .tile__owner-row {
+    gap: 2px;
+  }
+
+  .tile__shield {
+    padding: 0 3px;
+    font-size: 8px;
+    border-width: 1.5px;
+  }
+
+  .tile--mine .tile__owner::before {
+    content: none;
+  }
+
+  .tile__owner-row .tile__owner {
+    padding-inline: 4px;
+  }
+}
+
+/* the territory being hacked right now flashes red */
+.tile--attacked {
+  z-index: 2;
+  animation: tile-attacked 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes tile-attacked {
+  from { box-shadow: inset 0 0 0 3px #ff1a1a; }
+  to { box-shadow: inset 0 0 0 7px #ff1a1a, 0 0 18px #ff1a1a99; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile--attacked {
+    animation: none;
+    box-shadow: inset 0 0 0 6px #ff1a1a;
+  }
+}

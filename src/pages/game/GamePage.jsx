@@ -8,14 +8,15 @@ import Board from "../../components/game/Board";
 import "./GamePage.css";
 import GameOverPopup from "../../components/game/GameOverPopup";
 import ChallengeModal from "../../components/ChallengeModal";
+import DecisionCard from "../../components/game/DecisionCard";
 // Member 4 replaces the board section with <Board />, Member 2 adds <DiceRoller />
 // and <PlayerList />, Member 3 adds <ChallengeModal />.
 
 function GameScreen() {
   const navigate = useNavigate();
   const {
-    room, loading, error, players, user,
-    challenge, hasMyOpenChallenge, winners, notice,
+    room, loading, error, players,
+    challenge, hasMyOpenChallenge, winners, notice, decision, hack,
     giveUpChallenge, submitFlag,
   } = useGame();
   const [hideResults, setHideResults] = useState(false); // the X on the game-over pop-up
@@ -59,7 +60,8 @@ function GameScreen() {
                   expiresAt={challenge.expiresAt}
                   multiplayer={true}
                   onSubmitFlag={submitFlag}
-                  onClose={inSuddenDeath ? undefined : () => giveUpChallenge()}
+                  hack={hack?.mine ? hack : null}
+                  onClose={() => giveUpChallenge()}
                 />
               ) : (
                 <>
@@ -96,10 +98,17 @@ function GameScreen() {
               </p>
             )}
 
-            {/* everyone who isn't tied watches the race */}
-            {inSuddenDeath && !canPlaySuddenDeath && (
+            {/* Pay or Hack, as everyone else sees it */}
+            {decision && !decision.mine && (
               <p className="game-page__notice" role="status">
-                ⚡ Sudden Death: the tied players are racing to solve a challenge…
+                <b>{decision.playerName ?? "Someone"}</b> is deciding: pay or hack{" "}
+                {decision.tile?.ownerName ?? "someone"}'s {decision.tile?.name ?? "territory"}…
+              </p>
+            )}
+            {hack && !hack.mine && (
+              <p className="game-page__notice game-page__notice--hack" role="status">
+                ⚡ <b>{hack.playerName ?? "Someone"}</b> is hacking {hack.ownerName ?? "someone"}'s{" "}
+                {hack.tile?.name ?? "territory"} 🛡️{hack.tile?.defenseLevel ?? 1}…
               </p>
             )}
 
@@ -120,6 +129,9 @@ function GameScreen() {
           )}
         </aside>
       </div>
+
+      {/* Pay or Hack: only for the player who landed on someone else's territory */}
+      <DecisionCard />
 
       {/* a draw: Sudden Death ended with nobody solving it, so the tied players share it */}
       {winners && !hideResults && (
