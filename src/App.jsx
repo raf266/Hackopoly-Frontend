@@ -16,6 +16,7 @@ import RoomDetails from "./pages/rooms/RoomDetails";
 import GamePage from "./pages/game/GamePage";
 import ChallengeArena from "./pages/ChallengeArena";
 import AdminDashboard from "./pages/AdminDashboard";
+import CreateChallenge from "./pages/CreateChallenge";
 
 function App() {
   function  getUserFromToken (){
@@ -71,6 +72,7 @@ function App() {
         <Route path="/game/:code" element={user ? <GamePage user={user} /> : <Navigate to="/sign-in" />} />
         <Route path="/challenges" element={user ? <ChallengeArena />  : <Navigate to="/sign-in" />}/>
         <Route path="/admin"element={ user?.isAdmin ? ( <AdminDashboard /> ) : (<Navigate to="/sign-in" /> ) }/>
+        <Route path="/admin/challenges/create"element={user?.isAdmin ? ( <CreateChallenge />  ) : (<Navigate to="/sign-in" /> ) }/>
       </Routes>
     </div>
   );

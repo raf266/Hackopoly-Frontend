@@ -33,9 +33,9 @@ function AdminDashboard() {
       <p>Finished games: {data.summary.finishedGames}</p>
       <p>Total challenges: {data.summary.totalChallenges}</p>
       <p>Total submissions: {data.summary.totalSubmissions}</p>
-      <Link to="/challenges">
-  <button type="button">Create Challenge</button>
-</Link>
+  <Link to="/admin/challenges/create">
+    <button type="button">Create Challenge</button>
+  </Link>
 
     </main>
   );
