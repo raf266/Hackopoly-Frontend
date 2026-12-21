@@ -1,7 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import socket, { connectSocket } from "../socket/socket";
 import api from "../services/api";
-import { BOARD_LAYOUT, QUARANTINE_SQUARE } from "../components/game/boardLayout";
+import { BOARD_LAYOUT, QUARANTINE_SQUARE, HACK_PENALTY_MULTIPLIER } from "../components/game/boardLayout";
 import { TERRITORIES } from "../components/hackopoly/territories";
 
 
@@ -24,6 +24,8 @@ export function GameProvider({ code, user, children }) {
   const [error, setError] = useState("");
 
   const upperCode = String(code).toUpperCase();
+  // the latest room, for naming players and territories inside the socket listeners
+  const roomRef = useRef(null);
 
   useEffect(() => {
     api
@@ -50,6 +52,7 @@ export function GameProvider({ code, user, children }) {
     function onState(state) {
       if (state.code !== upperCode) return;
       setRoom(state);
+      roomRef.current = state;
       if (!state.pendingChallenge?.challengeId) setChallenge(null);
       if (state.status === "finished") setWinners(state.winners.map(idOf));
     }
@@ -64,6 +67,25 @@ export function GameProvider({ code, user, children }) {
     };
     const onQuarantined = ({ userId }) =>
       setNotice({ userId, text: "was breached! Straight to Quarantine, and misses the next turn." });
+    // Pay or Hack results, for everyone: "Alice paid Bob 60 coins…", "Alice hacked the Database…"
+    const nameOf = (id) =>
+      roomRef.current?.players.find((p) => idOf(p.user) === idOf(id))?.user?.username ?? "someone";
+    const territoryName = (i) => TERRITORIES[i]?.name ?? "territory";
+    const onToll = ({ payer, owner, territory, toll, short }) =>
+      setNotice({
+        userId: payer,
+        text: `paid ${nameOf(owner)} a ${toll}-coin toll on the ${territoryName(territory)}${short ? " (all they had)" : ""}.`,
+      });
+    const onHacked = ({ attacker, owner, territory, reward }) =>
+      setNotice({
+        userId: attacker,
+        text: `⚡ hacked the ${territoryName(territory)} from ${nameOf(owner)}!${reward ? ` +${reward} coins` : ""}`,
+      });
+    const onHackFailed = ({ attacker, owner, territory, penalty }) =>
+      setNotice({
+        userId: attacker,
+        text: `🛡️ couldn't break ${nameOf(owner)}'s ${territoryName(territory)} and pays ${penalty} coins.`,
+      });
     const onChanged = () => setLastRoll(null);
     const onOver = ({ winners }) => setWinners(winners.map(idOf));
     const onOnline = ({ userId }) => setOnline((o) => ({ ...o, [idOf(userId)]: true }));
@@ -85,6 +107,9 @@ export function GameProvider({ code, user, children }) {
     socket.on("challenge:gaveUp", onGaveUp);
     socket.on("event:triggered", onAlert);
     socket.on("player:quarantined", onQuarantined);
+    socket.on("territory:toll", onToll);
+    socket.on("territory:hacked", onHacked);
+    socket.on("territory:hackFailed", onHackFailed);
 
     return () => {
       socket.emit("game:leave");
@@ -99,6 +124,9 @@ export function GameProvider({ code, user, children }) {
       socket.off("challenge:gaveUp", onGaveUp);
       socket.off("event:triggered", onAlert);
       socket.off("player:quarantined", onQuarantined);
+      socket.off("territory:toll", onToll);
+      socket.off("territory:hacked", onHacked);
+      socket.off("territory:hackFailed", onHackFailed);
     };
   }, [upperCode, user._id]);
 
@@ -138,6 +166,30 @@ export function GameProvider({ code, user, children }) {
     const hasOpenChallenge = Boolean(pending?.challengeId);
     const hasMyOpenChallenge = hasOpenChallenge && idOf(pending.player) === myId;
 
+    // Pay or Hack: someone landed on another player's territory and is choosing
+    // (comes from game state, so it is back after a refresh)
+    const pd = room.pendingDecision;
+    const territorySquare = (index) => board.find((t) => t.type === "territory" && t.territory === index);
+    const decision = pd?.player
+      ? {
+          ...pd,
+          playerName: usernameById[idOf(pd.player)],
+          mine: idOf(pd.player) === myId,
+          tile: territorySquare(pd.territoryIndex),
+        }
+      : null;
+    // ...or is hacking one right now
+    const hack = hasOpenChallenge && pending.kind === "hack"
+      ? {
+          playerName: usernameById[idOf(pending.player)],
+          mine: idOf(pending.player) === myId,
+          ownerName: usernameById[idOf(pending.owner)],
+          tile: territorySquare(pending.territoryIndex),
+          territoryIndex: pending.territoryIndex,
+          penalty: (pending.toll || 0) * HACK_PENALTY_MULTIPLIER,
+        }
+      : null;
+
     return {
       players,
       myPlayer,
@@ -148,6 +200,8 @@ export function GameProvider({ code, user, children }) {
       isQuarantined,
       hasOpenChallenge,
       hasMyOpenChallenge,
+      decision,
+      hack,
       canRoll: isMyTurn && !room.turnRolled,
     };
   }, [room, territoryInfo, user._id]);
@@ -169,6 +223,8 @@ export function GameProvider({ code, user, children }) {
       startGame: () => send("game:start"),
       rollDice: () => send("turn:roll"),
       giveUpChallenge: () => send("challenge:giveUp"),
+      payToll: () => send("territory:payToll"),
+      hackTerritory: () => send("territory:hack"),
       submitFlag: (flag) =>
         send("challenge:submit", {
           challengeId: challenge?.challenge?._id ?? challenge?.challengeId ?? room?.pendingChallenge?.challengeId,
