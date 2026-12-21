@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getDashboard } from "../services/profile"
 
+
 function Dashboard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");

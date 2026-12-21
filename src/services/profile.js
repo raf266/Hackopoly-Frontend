@@ -21,4 +21,8 @@ export async function getMatchHistory(userId) {
   return response.data;
 }
 
+export async function getAdminDashboard() {
+  const response = await api.get("/api/admin/dashboard");
+  return response.data;
+}
 
