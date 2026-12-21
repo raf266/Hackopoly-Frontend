@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { getAdminDashboard } from "../services/profile";
 import { Link } from "react-router-dom";
+import "./rooms/Hub.css";
+import "./AdminDashboard.css";
 
 function AdminDashboard() {
   const [data, setData] = useState(null);
@@ -21,22 +23,45 @@ function AdminDashboard() {
     loadDashboard();
   }, []);
 
-  if (error) return <p>{error}</p>;
-  if (!data) return <p>Loading dashboard...</p>;
+  const stats = data && [
+    { label: "Total users", value: data.summary.totalUsers },
+    { label: "Active games", value: data.summary.activeGames },
+    { label: "Finished games", value: data.summary.finishedGames },
+    { label: "Total challenges", value: data.summary.totalChallenges },
+    { label: "Total submissions", value: data.summary.totalSubmissions },
+  ];
 
   return (
-    <main>
-      <h1>Admin Dashboard</h1>
+    <main className="hub admin">
+      <div className="hub__ticker" aria-hidden="true">
+        <div>{Array.from({ length: 6 }, (_, i) => <span key={i}>Admin access • Watch the network • Players, games, challenges • Root only • </span>)}</div>
+      </div>
 
-      <p>Total users: {data.summary.totalUsers}</p>
-      <p>Active games: {data.summary.activeGames}</p>
-      <p>Finished games: {data.summary.finishedGames}</p>
-      <p>Total challenges: {data.summary.totalChallenges}</p>
-      <p>Total submissions: {data.summary.totalSubmissions}</p>
-      <Link to="/challenges">
-  <button type="button">Create Challenge</button>
-</Link>
+      <header className="hub__hero">
+        <h1 className="hub__big">Admin Dashboard</h1>
+      </header>
 
+      <section className="hub__rooms">
+        <div className="hub__rooms-head">
+          <h2>Overview</h2>
+          <Link className="hub__btn admin__create" to="/challenges">Create Challenge</Link>
+        </div>
+
+        {error && <div className="hub__empty" role="alert"><b>{error}</b></div>}
+
+        {!error && !data && <div className="hub__empty"><b>Loading dashboard...</b></div>}
+
+        {!error && stats && (
+          <dl className="admin__stats">
+            {stats.map((stat) => (
+              <div key={stat.label} className="admin__stat">
+                <dt>{stat.label}</dt>
+                <dd>{stat.value.toLocaleString()}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
     </main>
   );
 }

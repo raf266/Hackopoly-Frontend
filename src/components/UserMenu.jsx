@@ -68,6 +68,7 @@ function UserMenu({ user, handleLogout }) {
           <Link role='menuitem' to={`/profile/${user._id}`} onClick={close}>My profile</Link>
           <Link role='menuitem' to='/match-history' onClick={close}>Match history</Link>
           <Link role='menuitem' to='/dashboard' onClick={close}>Dashboard</Link>
+          {user.isAdmin && <Link role='menuitem' to='/admin' onClick={close}>Admin dashboard</Link>}
 
           <hr />
 
