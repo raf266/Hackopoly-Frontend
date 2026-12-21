@@ -40,3 +40,12 @@ export async function changePassword(currentPassword, newPassword) {
   const response = await api.put("/profile/password", { currentPassword, newPassword });
   return response.data;
 }
+
+
+export async function createChallenge(challengeData) {
+  const response = await api.post(
+    "/api/admin/challenges",
+    challengeData
+  );
+  return response.data;
+}
