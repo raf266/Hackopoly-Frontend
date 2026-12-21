@@ -38,6 +38,7 @@ function CountUp({ to }) {
   return <span className="stats__count">{shown.toLocaleString()}</span>;
 }
 
+
 function Dashboard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
