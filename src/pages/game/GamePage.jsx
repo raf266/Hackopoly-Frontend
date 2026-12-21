@@ -37,6 +37,12 @@ function GameScreen() {
   }
   if (loading || room.status === "waiting") return <p className="page muted">Loading game...</p>;
 
+  // Sudden Death: only the tied players get the challenge, and it can't be given up
+  const inSuddenDeath = room.status === "suddenDeath";
+  const canPlaySuddenDeath = inSuddenDeath &&
+    room.suddenDeath?.eligiblePlayers?.some((id) => String(id?._id ?? id) === String(user?._id));
+  const showChallenge = inSuddenDeath ? canPlaySuddenDeath && challenge : (challenge || hasMyOpenChallenge);
+
   return (
     <div className="game-page">
       <div className="game-page__layout">
@@ -45,7 +51,7 @@ function GameScreen() {
           {/* tiles round the edge, the name and the alert cards in the middle */}
           <Board />
 
-          {(challenge || hasMyOpenChallenge) && (
+          {showChallenge && (
             <section className="pixel-window pixel-window--alert game-page__challenge">
               {challenge?.challenge ? (
                 <ChallengeModal
