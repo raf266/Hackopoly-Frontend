@@ -71,8 +71,8 @@ function App() {
         <Route path="/room/:code" element={user ? <RoomDetails user={user} /> : <Navigate to="/sign-in" />} />
         <Route path="/game/:code" element={user ? <GamePage user={user} /> : <Navigate to="/sign-in" />} />
         <Route path="/challenges" element={user ? <ChallengeArena />  : <Navigate to="/sign-in" />}/>
-        <Route path="/admin"element={ user?.isAdmin ? ( <AdminDashboard /> ) : (<Navigate to="/sign-in" /> ) }/>
-        <Route path="/admin/challenges/create"element={user?.isAdmin ? ( <CreateChallenge />  ) : (<Navigate to="/sign-in" /> ) }/>
+        <Route path="/admin" element={user?.isAdmin ? <AdminDashboard /> : <Navigate to={user ? "/dashboard" : "/sign-in"} />} />
+        <Route path="/admin/challenges/create" element={user?.isAdmin ? <CreateChallenge /> : <Navigate to={user ? "/dashboard" : "/sign-in"} />} />
       </Routes>
     </div>
   );

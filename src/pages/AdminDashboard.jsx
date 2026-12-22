@@ -32,17 +32,6 @@ function AdminDashboard() {
   ];
 
   return (
-    <main>
-      <h1>Admin Dashboard</h1>
-
-      <p>Total users: {data.summary.totalUsers}</p>
-      <p>Active games: {data.summary.activeGames}</p>
-      <p>Finished games: {data.summary.finishedGames}</p>
-      <p>Total challenges: {data.summary.totalChallenges}</p>
-      <p>Total submissions: {data.summary.totalSubmissions}</p>
-  <Link to="/admin/challenges/create">
-    <button type="button">Create Challenge</button>
-  </Link>
     <main className="hub admin">
       <div className="hub__ticker" aria-hidden="true">
         <div>{Array.from({ length: 6 }, (_, i) => <span key={i}>Admin access • Watch the network • Players, games, challenges • Root only • </span>)}</div>
@@ -55,7 +44,7 @@ function AdminDashboard() {
       <section className="hub__rooms">
         <div className="hub__rooms-head">
           <h2>Overview</h2>
-          <Link className="hub__btn admin__create" to="/challenges">Create Challenge</Link>
+          <Link className="hub__btn admin__create" to="/admin/challenges/create">Create Challenge</Link>
         </div>
 
         {error && <div className="hub__empty" role="alert"><b>{error}</b></div>}
