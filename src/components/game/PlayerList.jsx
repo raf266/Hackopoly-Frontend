@@ -37,7 +37,7 @@ export default function PlayerList() {
   const leaderId = leaders.length === 1 ? idOf(leaders[0].user) : "";
 
   return (
-    <section className="player-panel" aria-label="Players">
+    <section className={`player-panel${players.length >= 5 ? " player-panel--crowded" : ""}`} aria-label="Players">
       <ul className="player-panel__list">
         {players.map((p) => {
           const id = idOf(p.user);

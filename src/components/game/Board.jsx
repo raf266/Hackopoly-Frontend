@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { useGame } from "../../context/GameContext";
 import { ico, tokenOf } from "../hackopoly/art";
 import { DEED_BANDS } from "../hackopoly/bands";
 import TileSticker from "./TileSticker";
 import AlertCard, { AlertCardBack } from "./AlertCard";
-import { UNHACKABLE_DEFENSE_LEVEL } from "./boardLayout";
+import UpgradeCard from "./UpgradeCard";
+import { UNHACKABLE_DEFENSE_LEVEL, MAX_DEFENSE_LEVEL } from "./boardLayout";
 import "./Board.css";
 
 const idOf = (value) => String(value?._id ?? value ?? "");
@@ -33,8 +35,12 @@ const SPECIAL = {
 };
 
 export default function Board() {
-  const { board, players, currentPlayer, isQuarantined, room, hack } = useGame();
+  const { board, players, currentPlayer, isQuarantined, room, hack, isMyTurn } = useGame();
+  // the territory number whose upgrade card is open (only on your turn)
+  const [upgrading, setUpgrading] = useState(null);
   if (!board || !players) return null;
+
+  const upgradeTile = isMyTurn && board.find((t) => t.type === "territory" && t.territory === upgrading && t.isMine);
 
   const currentId = idOf(currentPlayer?.user);
 
@@ -101,6 +107,8 @@ export default function Board() {
           const hardened = level >= UNHACKABLE_DEFENSE_LEVEL;
           const shielded = Boolean(t.owner) && (room?.round ?? 0) <= (t.protectedUntilRound || 0);
           const underAttack = hack?.territoryIndex === t.territory;
+          // your own territory on your turn: click it to raise its defense
+          const upgradable = isMyTurn && t.isMine && !t.frozen;
 
           const label = [
             `Square ${square}: ${t.name ?? "Loading"}`,
@@ -120,7 +128,7 @@ export default function Board() {
           return (
             <li
               key={square}
-              className={`tile tile--${side}${t.isMine ? " tile--mine" : ""}${t.owner && !t.isMine ? " tile--taken" : ""}${t.frozen ? " tile--frozen" : ""}${t.territory === 9 ? " tile--boss" : ""}${underAttack ? " tile--attacked" : ""}`}
+              className={`tile tile--${side}${t.isMine ? " tile--mine" : ""}${t.owner && !t.isMine ? " tile--taken" : ""}${t.frozen ? " tile--frozen" : ""}${t.territory === 9 ? " tile--boss" : ""}${underAttack ? " tile--attacked" : ""}${upgradable ? " tile--upgradable" : ""}`}
               style={{ ...place, "--band": DEED_BANDS[t.territory] }}
               aria-label={label}
             >
@@ -148,7 +156,7 @@ export default function Board() {
                   <span className="tile__owner-row">
                     <span className="tile__owner">{t.frozen ? "Frozen" : t.ownerName}</span>
                     {t.owner && (
-                      <span className={`tile__shield${hardened || shielded ? " tile__shield--locked" : ""}`}>
+                      <span className={`tile__shield${hardened || shielded ? " tile__shield--locked" : ""}${upgradable && level < MAX_DEFENSE_LEVEL ? " tile__shield--plus" : ""}`}>
                         {hardened || shielded ? "🔒" : "🛡️"}{level}
                       </span>
                     )}
@@ -157,6 +165,16 @@ export default function Board() {
 
                 {t.value != null && <span className="tile__price">{t.value} coins</span>}
               </span>
+
+              {upgradable && (
+                <button
+                  type="button"
+                  className="tile__upgrade"
+                  aria-label={`${t.name}: defense ${level}. Upgrade defense`}
+                  aria-haspopup="dialog"
+                  onClick={() => setUpgrading(t.territory)}
+                />
+              )}
             </li>
           );
         })}
@@ -170,6 +188,7 @@ export default function Board() {
           </span>
           <span className="board__logo" aria-hidden="true">Hackopoly</span>
           <AlertCard />
+          {upgradeTile && <UpgradeCard tile={upgradeTile} onClose={() => setUpgrading(null)} />}
         </li>
       </ol>
     </div>

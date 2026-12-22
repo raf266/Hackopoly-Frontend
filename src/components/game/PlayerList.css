@@ -184,3 +184,40 @@
     transform: none;
   }
 }
+
+/* 5 or 6 players: shorter rows, so the whole table fits next to the board */
+.player-panel--crowded {
+  padding: 12px 12px 10px;
+}
+
+.player-panel--crowded::before {
+  margin-bottom: 8px;
+  font-size: 20px;
+}
+
+.player-panel--crowded .player-panel__list {
+  gap: 5px;
+}
+
+.player-panel--crowded .player-item {
+  gap: 10px;
+  padding: 3px 10px;
+}
+
+.player-panel--crowded .player-item__avatar {
+  width: 30px;
+  height: 34px;
+}
+
+.player-panel--crowded .player-item__name {
+  font-size: 14px;
+}
+
+.player-panel--crowded .player-item__meta {
+  font-size: 0.75rem;
+}
+
+.player-panel--crowded .player-panel__footer {
+  margin-top: 10px;
+  padding-top: 8px;
+}

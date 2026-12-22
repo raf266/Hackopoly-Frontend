@@ -28,3 +28,10 @@ export const START_BONUS = 100;
 export const DECISION_SECONDS = 20; // time to choose, then the toll is paid
 export const HACK_PENALTY_MULTIPLIER = 2; // a failed hack pays this many tolls
 export const UNHACKABLE_DEFENSE_LEVEL = 5; // hardened: toll only
+export const MAX_DEFENSE_LEVEL = 5;
+export const UPGRADE_COST = 100; // coins per defense level (UPGRADE_COST_PER_LEVEL)
+export const DEFENSE_SCORE_PER_LEVEL = 50; // final score per level above 1 (DEFENSE_VALUE_PER_LEVEL)
+
+// How long a hacker gets against a defense level: 2:00, minus 0:15 a level above 1,
+// at least 1:00 (HACK_BASE_MS, HACK_TIME_CUT_MS, HACK_MIN_MS)
+export const hackSeconds = (level) => Math.max(60, 120 - 15 * ((level || 1) - 1));

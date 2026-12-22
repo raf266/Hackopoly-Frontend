@@ -143,6 +143,12 @@ export function GameProvider({ code, user, children }) {
         text: `🛡️ ${reason === "wrongFlag" ? "got the flag wrong on" : "couldn't break"} ${nameOf(owner)}'s ${territoryName(territory)} and pays ${penalty} coins.`,
       });
 
+    const onUpgraded = ({ userId, territoryIndex, defenseLevel }) =>
+      setNotice({
+        userId,
+        text: `raised the ${territoryName(territoryIndex)}'s defense to 🛡️${defenseLevel}.`,
+      });
+
     const onFailed = ({ userId, territory }) =>
       setNotice({
         userId,
@@ -185,6 +191,7 @@ export function GameProvider({ code, user, children }) {
     socket.on("territory:hacked", onHacked);
     socket.on("territory:hackFailed", onHackFailed);
     socket.on("challenge:failed", onFailed);
+    socket.on("territory:upgraded", onUpgraded);
 
     return () => {
       socket.emit("game:leave");
@@ -203,6 +210,7 @@ export function GameProvider({ code, user, children }) {
       socket.off("territory:hacked", onHacked);
       socket.off("territory:hackFailed", onHackFailed);
       socket.off("challenge:failed", onFailed);
+      socket.off("territory:upgraded", onUpgraded);
     };
   }, [upperCode, user._id]);
 
@@ -384,6 +392,9 @@ export function GameProvider({ code, user, children }) {
       giveUpChallenge: () => send("challenge:giveUp"),
       payToll: () => send("territory:payToll"),
       hackTerritory: () => send("territory:hack"),
+      // territoryIndex is the territory number (0-11), not the board square
+      upgradeDefense: (territoryIndex) =>
+        send("territory:upgrade", { territoryIndex }),
       submitFlag,
       clearError: () => setError(""),
     }),
