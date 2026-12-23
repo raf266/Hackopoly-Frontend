@@ -8,8 +8,7 @@ The frontend is built using React and Vite. It communicates with the Express bac
 
 ## Live Application
 
-- **Frontend (local):** http://localhost:5173
-- **Backend API (local):** http://localhost:3000
+- **Live Demo:** [Play Hackopoly](https://hackopoly-frontend.onrender.com)
 - **Frontend repository:** [Hackopoly-Frontend](https://github.com/raf266/Hackopoly-Frontend)
 - **Backend repository:** [Hackopoly-Backend](https://github.com/raf266/Hackopoly-Backend)
 
