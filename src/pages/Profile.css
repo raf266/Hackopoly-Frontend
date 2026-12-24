@@ -204,13 +204,23 @@
 .profile__badge-icon {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 78px;
+  height: 78px;
   margin-bottom: 6px;
   background: var(--lime);
   border: 4px solid var(--ink);
   border-radius: 50%;
-  font-size: 30px;
+}
+
+/* the badge drawing, centred inside the circle's black ring */
+.profile__badge-icon .token-icon {
+  width: 64px;
+  height: 64px;
+}
+
+/* not earned yet: a grey, faded version of the drawing */
+.profile__badge--locked .profile__badge-icon .token-icon {
+  opacity: 0.45;
 }
 
 .profile__badge b {

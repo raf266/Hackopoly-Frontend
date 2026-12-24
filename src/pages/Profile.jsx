@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { getProfile } from "../services/profile";
 import Avatar from "../components/Avatar.jsx";
 import EditProfile from "../components/EditProfile.jsx";
+import BadgeIcon from "../components/hackopoly/BadgeIcon.jsx";
 import "./rooms/Hub.css";
 import "./Stats.css";
 import "./Profile.css";
@@ -15,14 +16,14 @@ function Ticker() {
   );
 }
 
-// badges worked out from the player's numbers
+// badges worked out from the player's numbers; each one has its own drawing (keys from badgeArt.js)
 const MILESTONES = [
-  { icon: "🏁", title: "First match", text: "Play a game", done: (s) => s.games >= 1 },
-  { icon: "🥇", title: "First blood", text: "Win a game", done: (s) => s.wins >= 1 },
-  { icon: "🚩", title: "Flag hunter", text: "Capture 10 flags", done: (s) => s.solves >= 10 },
-  { icon: "🎖️", title: "Veteran", text: "Play 10 games", done: (s) => s.games >= 10 },
-  { icon: "👑", title: "Champion", text: "Win 5 games", done: (s) => s.wins >= 5 },
-  { icon: "🎯", title: "Sharpshooter", text: "Win half of 5+ games", done: (s) => s.games >= 5 && s.winRate >= 50 },
+  { badge: "die", title: "First match", text: "Play a game", done: (s) => s.games >= 1 },
+  { badge: "medal", title: "First blood", text: "Win a game", done: (s) => s.wins >= 1 },
+  { badge: "flag", title: "Flag hunter", text: "Capture 10 flags", done: (s) => s.solves >= 10 },
+  { badge: "shield", title: "Veteran", text: "Play 10 games", done: (s) => s.games >= 10 },
+  { badge: "crown", title: "Champion", text: "Win 5 games", done: (s) => s.wins >= 5 },
+  { badge: "target", title: "Sharpshooter", text: "Win half of 5+ games", done: (s) => s.games >= 5 && s.winRate >= 50 },
 ];
 
 function Profile({ user, setUser }) {
@@ -150,7 +151,7 @@ function Profile({ user, setUser }) {
             const done = m.done(stats);
             return (
               <li key={m.title} className={`profile__badge${done ? "" : " profile__badge--locked"}`}>
-                <span className="profile__badge-icon" aria-hidden="true">{done ? m.icon : "🔒"}</span>
+                <span className="profile__badge-icon" aria-hidden="true"><BadgeIcon badge={m.badge} /></span>
                 <b>{m.title}</b>
                 <small>{m.text}</small>
                 <span className="sr-only">{done ? "Unlocked" : "Locked"}</span>
